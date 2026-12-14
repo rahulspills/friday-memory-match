@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Friday Memory Match</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed, #ec4899);
+      color: #111827;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .game {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: #4b5563;
+      font-size: 0.95rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat {
+      background: #f3f4f6;
+      border-radius: 14px;
+      padding: 10px 6px;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.75rem;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .stat strong {
+      font-size: 1rem;
+    }
+
+    .controls {
+      margin-bottom: 16px;
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .normal-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      background: #111827;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .normal-btn:hover {
+      background: #374151;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .card {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      perspective: 800px;
+    }
+
+    .card-inner {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.35s;
+      transform-style: preserve-3d;
+    }
+
+    .card.flipped .card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+      user-select: none;
+    }
+
+    .face-front {
+      background: linear-gradient(135deg, #4f46e5, #9333ea);
+      color: white;
+      font-size: 2rem;
+      font-weight: bold;
+    }
+
+    .face-back {
+      background: white;
+      transform: rotateY(180deg);
+      font-size: 2.4rem;
+    }
+
+    .card.matched {
+      pointer-events: none;
+    }
+
+    .card.matched .face-back {
+      background: #dcfce7;
+      outline: 3px solid #22c55e;
+    }
+
+    .message {
+      margin: 16px 0 0;
+      font-weight: bold;
+      color: #374151;
+      min-height: 22px;
+    }
+
+    .popup {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      z-index: 20;
+    }
+
+    .popup-box {
+      background: white;
+      border-radius: 22px;
+      padding: 28px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .popup-box h2 {
+      margin-top: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .confetti {
+      position: fixed;
+      top: -40px;
+      z-index: 30;
+      pointer-events: none;
+      font-size: 22px;
+      animation: fall 2.2s linear forwards;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .game {
+        padding: 18px;
+      }
+
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .board {
+        gap: 7px;
+      }
+
+      .face-back {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="game">
+    <h1>Friday Memory Match</h1>
+    <p class="subtitle">Flip two cards and find all matching pairs!</p>
+
+    <section class="stats">
+      <div class="stat">
+        <span>Moves</span>
+        <strong id="moves">0</strong>
+      </div>
+      <div class="stat">
+        <span>Time</span>
+        <strong id="time">0s</strong>
+      </div>
+      <div class="stat">
+        <span>Best</span>
+        <strong id="best">--</strong>
+      </div>
+    </section>
+
+    <div class="controls">
+      <button class="normal-btn" id="restart">New Game</button>
+    </div>
+
+    <section class="board" id="board"></section>
+
+    <p class="message" id="message">Click any card to start!</p>
+  </main>
+
+  <div class="popup" id="winPopup" hidden>
+    <div class="popup-box">
+      <h2>All pairs matched!</h2>
+      <p id="finalText"></p>
+      <p id="bestText"></p>
+      <button class="normal-btn" id="playAgain">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const emojis = ["🚀", "🍕", "😄", "🐱", "🎧", "🎉", "🌈", "⚡"];
+
+    const board = document.getElementById("board");
+    const movesEl = document.getElementById("moves");
+    const timeEl = document.getElementById("time");
+    const bestEl = document.getElementById("best");
+    const messageEl = document.getElementById("message");
+    const restartBtn = document.getElementById("restart");
+    const winPopup = document.getElementById("winPopup");
+    const finalText = document.getElementById("finalText");
+    const bestText = document.getElementById("bestText");
+    const playAgainBtn = document.getElementById("playAgain");
+
+    const BEST_KEY = "fridayMemoryBest";
+
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let moves = 0;
+    let seconds = 0;
+    let timer = null;
+    let locked = false;
+    let started = false;
+    let gameRound = 0;
+    let best = getBest();
+
+    function getBest() {
+      try {
+        return JSON.parse(localStorage.getItem(BEST_KEY));
+      } catch {
+        return null;
+      }
+    }
+
+    function renderBest() {
+      bestEl.textContent = best
+        ? `${best.moves} moves / ${best.seconds}s`
+        : "--";
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startTimer() {
+      timer = setInterval(() => {
+        seconds++;
+        timeEl.textContent = seconds + "s";
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startGame() {
+      gameRound++;
+      stopTimer();
+
+      flippedCards = [];
+      matchedPairs = 0;
+      moves = 0;
+      seconds = 0;
+      locked = false;
+      started = false;
+
+      movesEl.textContent = "0";
+      timeEl.textContent = "0s";
+      messageEl.textContent = "Click any card to start!";
+      winPopup.hidden = true;
+
+      renderBest();
+      board.innerHTML = "";
+
+      const deck = shuffle([...emojis, ...emojis]);
+
+      deck.forEach((emoji, index) => {
+        const card = document.createElement("button");
+        card.className = "card";
+        card.type = "button";
+        card.dataset.emoji = emoji;
+        card.setAttribute("aria-label", "Card " + (index + 1));
+
+        card.innerHTML = `
+          <span class="card-inner">
+            <span class="face face-front">?</span>
+            <span class="face face-back"></span>
+          </span>
+        `;
+
+        card.querySelector(".face-back").textContent = emoji;
+        card.addEventListener("click", flipCard);
+        board.appendChild(card);
+      });
+    }
+
+    function flipCard(event) {
+      const card = event.currentTarget;
+
+      if (
+        locked ||
+        card.classList.contains("flipped") ||
+        card.classList.contains("matched")
+      ) {
+        return;
+      }
+
+      if (!started) {
+        started = true;
+        startTimer();
+        messageEl.textContent = "Find the matching pairs!";
+      }
+
+      card.classList.add("flipped");
+      flippedCards.push(card);
+
+      if (flippedCards.length === 2) {
+        moves++;
+        movesEl.textContent = moves;
+        locked = true;
+
+        const round = gameRound;
+        const first = flippedCards[0];
+        const second = flippedCards[1];
+
+        if (first.dataset.emoji === second.dataset.emoji) {
+          setTimeout(() => {
+            if (round !== gameRound) return;
+
+            first.classList.add("matched");
+            second.classList.add("matched");
+            matchedPairs++;
+            flippedCards = [];
+            locked = false;
+
+            if (matchedPairs === emojis.length) {
+              endGame();
+            }
+          }, 350);
+        } else {
+          setTimeout(() => {
+            if (round !== gameRound) return;
+
+            first.classList.remove("flipped");
+            second.classList.remove("flipped");
+            flippedCards = [];
+            locked = false;
+            messageEl.textContent = "No match — try again!";
+          }, 750);
+        }
+      }
+    }
+
+    function endGame() {
+      stopTimer();
+
+      const isNewBest = saveBest();
+      renderBest();
+
+      messageEl.textContent = `Finished in ${moves} moves and ${seconds}s!`;
+      finalText.textContent = `${moves} moves • ${seconds} seconds`;
+      bestText.textContent = isNewBest
+        ? "New best score! 🎉"
+        : `Best: ${best.moves} moves / ${best.seconds}s`;
+
+      winPopup.hidden = false;
+      confetti();
+    }
+
+    function saveBest() {
+      const current = {
+        moves: moves,
+        seconds: seconds
+      };
+
+      const isBetter =
+        !best ||
+        current.moves < best.moves ||
+        (current.moves === best.moves && current.seconds < best.seconds);
+
+      if (isBetter) {
+        best = current;
+        localStorage.setItem(BEST_KEY, JSON.stringify(best));
+        return true;
+      }
+
+      return false;
+    }
+
+    function confetti() {
+      const items = ["🎉", "⭐", "🍕", "🚀", "😄", "🌈", "⚡"];
+
+      for (let i = 0; i < 30; i++) {
+        const piece = document.createElement("div");
+        piece.className = "confetti";
+        piece.textContent = items[Math.floor(Math.random() * items.length)];
+        piece.style.left = Math.random() * 100 + "vw";
+        piece.style.animationDelay = Math.random() * 0.4 + "s";
+        document.body.appendChild(piece);
+
+        setTimeout(() => {
+          piece.remove();
+        }, 2800);
+      }
+    }
+
+    restartBtn.addEventListener("click", startGame);
+    playAgainBtn.addEventListener("click", startGame);
+
+    startGame();
+  </script>
+</body>
+</html>
