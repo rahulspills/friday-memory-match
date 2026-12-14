@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Friday Memory Match</title>
+  <title>Friday Memory Match - Party Edition</title>
 
   <style>
     * {
@@ -18,57 +18,81 @@
       color: #111827;
       display: flex;
       justify-content: center;
-      align-items: center;
-      padding: 20px;
+      align-items: flex-start;
+      padding: 24px 16px;
     }
 
     .game {
       width: 100%;
-      max-width: 520px;
-      background: rgba(255, 255, 255, 0.94);
+      max-width: 600px;
+      margin: auto 0;
+      background: rgba(255, 255, 255, 0.95);
       border-radius: 24px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
       text-align: center;
     }
 
     h1 {
-      margin: 0 0 8px;
+      margin: 0 0 6px;
       font-size: 2rem;
     }
 
     .subtitle {
-      margin: 0 0 18px;
+      margin: 0 0 16px;
       color: #4b5563;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
-    .stats {
+    .setup {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
     }
 
-    .stat {
-      background: #f3f4f6;
+    .field {
+      background: #f9fafb;
       border-radius: 14px;
-      padding: 10px 6px;
+      padding: 8px 10px;
+      text-align: left;
     }
 
-    .stat span {
+    .field label {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.7rem;
+      font-weight: bold;
       color: #6b7280;
       margin-bottom: 4px;
     }
 
-    .stat strong {
-      font-size: 1rem;
+    .field input,
+    .field select {
+      width: 100%;
+      border: 0;
+      border-radius: 9px;
+      padding: 8px 9px;
+      background: white;
+      font: inherit;
+      font-size: 0.9rem;
+      outline: none;
     }
 
-    .controls {
-      margin-bottom: 16px;
+    .field input:focus,
+    .field select:focus {
+      box-shadow: 0 0 0 2px #6366f1;
+    }
+
+    .toprow {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toprow button {
+      flex: 1;
+      min-width: 130px;
     }
 
     button {
@@ -78,7 +102,7 @@
     .normal-btn {
       border: 0;
       border-radius: 999px;
-      padding: 10px 18px;
+      padding: 10px 16px;
       background: #111827;
       color: white;
       font-weight: bold;
@@ -89,10 +113,82 @@
       background: #374151;
     }
 
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .secondary:hover {
+      background: #d1d5db;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat {
+      background: #f3f4f6;
+      border-radius: 14px;
+      padding: 9px 6px;
+      min-width: 0;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.7rem;
+      color: #6b7280;
+      margin-bottom: 3px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scorebar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .player-box {
+      background: #f3f4f6;
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: left;
+      transition: 0.2s;
+      min-width: 0;
+    }
+
+    .player-box.active {
+      background: #dbeafe;
+      outline: 2px solid #3b82f6;
+    }
+
+    .player-box strong {
+      display: block;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-box span {
+      font-size: 0.75rem;
+      color: #4b5563;
+    }
+
     .board {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      gap: 9px;
     }
 
     .card {
@@ -138,7 +234,7 @@
     .face-back {
       background: white;
       transform: rotateY(180deg);
-      font-size: 2.4rem;
+      font-size: 2.3rem;
     }
 
     .card.matched {
@@ -151,10 +247,77 @@
     }
 
     .message {
-      margin: 16px 0 0;
+      margin: 14px 0 0;
       font-weight: bold;
       color: #374151;
       min-height: 22px;
+    }
+
+    .leaderboard {
+      margin-top: 18px;
+      text-align: left;
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .lb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .lb-head h3 {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .lb-head button {
+      padding: 6px 10px;
+      font-size: 0.75rem;
+    }
+
+    .lb-note {
+      color: #6b7280;
+      font-size: 0.72rem;
+      margin-bottom: 8px;
+    }
+
+    .lb-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 5px;
+    }
+
+    .lb-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      background: white;
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+
+    .lb-name {
+      font-weight: bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .lb-score {
+      color: #4b5563;
+      white-space: nowrap;
+    }
+
+    .lb-empty {
+      color: #6b7280;
+      justify-content: center !important;
     }
 
     .popup {
@@ -171,7 +334,7 @@
       background: white;
       border-radius: 22px;
       padding: 28px;
-      max-width: 360px;
+      max-width: 380px;
       width: 100%;
       text-align: center;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -203,19 +366,27 @@
 
     @media (max-width: 420px) {
       .game {
-        padding: 18px;
+        padding: 16px;
       }
 
       h1 {
-        font-size: 1.6rem;
+        font-size: 1.55rem;
+      }
+
+      .setup {
+        grid-template-columns: 1fr;
       }
 
       .board {
-        gap: 7px;
+        gap: 6px;
       }
 
       .face-back {
-        font-size: 2rem;
+        font-size: 1.9rem;
+      }
+
+      .face-front {
+        font-size: 1.5rem;
       }
     }
   </style>
@@ -224,7 +395,41 @@
 <body>
   <main class="game">
     <h1>Friday Memory Match</h1>
-    <p class="subtitle">Flip two cards and find all matching pairs!</p>
+    <p class="subtitle">Party Edition — flip cards, find pairs, beat your friends!</p>
+
+    <section class="setup">
+      <div class="field">
+        <label for="player1">Player 1</label>
+        <input id="player1" value="Player 1" maxlength="14" />
+      </div>
+
+      <div class="field" id="player2Field" hidden>
+        <label for="player2">Player 2</label>
+        <input id="player2" value="Player 2" maxlength="14" />
+      </div>
+
+      <div class="field">
+        <label for="difficulty">Difficulty</label>
+        <select id="difficulty">
+          <option value="easy">Easy — 6 pairs</option>
+          <option value="normal" selected>Normal — 8 pairs</option>
+          <option value="hard">Hard — 10 pairs</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="mode">Mode</label>
+        <select id="mode">
+          <option value="solo" selected>Solo</option>
+          <option value="duo">2 Players</option>
+        </select>
+      </div>
+    </section>
+
+    <div class="toprow">
+      <button class="normal-btn" id="soundBtn">Sound: On</button>
+      <button class="normal-btn" id="restart">New Game</button>
+    </div>
 
     <section class="stats">
       <div class="stat">
@@ -241,18 +446,34 @@
       </div>
     </section>
 
-    <div class="controls">
-      <button class="normal-btn" id="restart">New Game</button>
-    </div>
+    <section class="scorebar" id="scorebar" hidden>
+      <div class="player-box active" id="p1Box">
+        <strong id="p1Name">Player 1</strong>
+        <span id="p1Score">0 pairs</span>
+      </div>
+      <div class="player-box" id="p2Box">
+        <strong id="p2Name">Player 2</strong>
+        <span id="p2Score">0 pairs</span>
+      </div>
+    </section>
 
     <section class="board" id="board"></section>
 
     <p class="message" id="message">Click any card to start!</p>
+
+    <section class="leaderboard">
+      <div class="lb-head">
+        <h3>Local Leaderboard</h3>
+        <button class="normal-btn secondary" id="clearLb">Clear</button>
+      </div>
+      <div class="lb-note">Saved only on this browser/device. Filtered by current mode + difficulty.</div>
+      <ol class="lb-list" id="lbList"></ol>
+    </section>
   </main>
 
   <div class="popup" id="winPopup" hidden>
     <div class="popup-box">
-      <h2>All pairs matched!</h2>
+      <h2 id="popupTitle">All pairs matched!</h2>
       <p id="finalText"></p>
       <p id="bestText"></p>
       <button class="normal-btn" id="playAgain">Play Again</button>
@@ -260,21 +481,56 @@
   </div>
 
   <script>
-    const emojis = ["🚀", "🍕", "😄", "🐱", "🎧", "🎉", "🌈", "⚡"];
+    const DIFFICULTIES = {
+      easy: {
+        pairs: 6,
+        cols: 4,
+        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉"]
+      },
+      normal: {
+        pairs: 8,
+        cols: 4,
+        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉", "🌈", "⚡"]
+      },
+      hard: {
+        pairs: 10,
+        cols: 5,
+        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉", "🌈", "⚡", "🐶", "🍩"]
+      }
+    };
 
-    const board = document.getElementById("board");
-    const movesEl = document.getElementById("moves");
-    const timeEl = document.getElementById("time");
-    const bestEl = document.getElementById("best");
-    const messageEl = document.getElementById("message");
-    const restartBtn = document.getElementById("restart");
-    const winPopup = document.getElementById("winPopup");
-    const finalText = document.getElementById("finalText");
-    const bestText = document.getElementById("bestText");
-    const playAgainBtn = document.getElementById("playAgain");
+    const LB_KEY = "fridayMemoryLeaderboard_v4";
 
-    const BEST_KEY = "fridayMemoryBest";
+    const els = {
+      player1: document.getElementById("player1"),
+      player2: document.getElementById("player2"),
+      player2Field: document.getElementById("player2Field"),
+      difficulty: document.getElementById("difficulty"),
+      mode: document.getElementById("mode"),
+      soundBtn: document.getElementById("soundBtn"),
+      restart: document.getElementById("restart"),
+      moves: document.getElementById("moves"),
+      time: document.getElementById("time"),
+      best: document.getElementById("best"),
+      scorebar: document.getElementById("scorebar"),
+      p1Box: document.getElementById("p1Box"),
+      p1Name: document.getElementById("p1Name"),
+      p1Score: document.getElementById("p1Score"),
+      p2Box: document.getElementById("p2Box"),
+      p2Name: document.getElementById("p2Name"),
+      p2Score: document.getElementById("p2Score"),
+      board: document.getElementById("board"),
+      message: document.getElementById("message"),
+      lbList: document.getElementById("lbList"),
+      clearLb: document.getElementById("clearLb"),
+      winPopup: document.getElementById("winPopup"),
+      popupTitle: document.getElementById("popupTitle"),
+      finalText: document.getElementById("finalText"),
+      bestText: document.getElementById("bestText"),
+      playAgain: document.getElementById("playAgain")
+    };
 
+    let cfg = DIFFICULTIES.normal;
     let flippedCards = [];
     let matchedPairs = 0;
     let moves = 0;
@@ -283,20 +539,21 @@
     let locked = false;
     let started = false;
     let gameRound = 0;
-    let best = getBest();
+    let scores = [0, 0];
+    let turn = 0;
+    let soundOn = true;
+    let audioCtx = null;
 
-    function getBest() {
-      try {
-        return JSON.parse(localStorage.getItem(BEST_KEY));
-      } catch {
-        return null;
-      }
+    function cleanName(value, fallback) {
+      const v = String(value || "").trim().slice(0, 14);
+      return v || fallback;
     }
 
-    function renderBest() {
-      bestEl.textContent = best
-        ? `${best.moves} moves / ${best.seconds}s`
-        : "--";
+    function getNames() {
+      return [
+        cleanName(els.player1.value, "Player 1"),
+        cleanName(els.player2.value, "Player 2")
+      ];
     }
 
     function shuffle(array) {
@@ -308,9 +565,10 @@
     }
 
     function startTimer() {
+      if (timer) return;
       timer = setInterval(() => {
         seconds++;
-        timeEl.textContent = seconds + "s";
+        els.time.textContent = seconds + "s";
       }, 1000);
     }
 
@@ -321,144 +579,178 @@
       }
     }
 
-    function startGame() {
-      gameRound++;
-      stopTimer();
-
-      flippedCards = [];
-      matchedPairs = 0;
-      moves = 0;
-      seconds = 0;
-      locked = false;
-      started = false;
-
-      movesEl.textContent = "0";
-      timeEl.textContent = "0s";
-      messageEl.textContent = "Click any card to start!";
-      winPopup.hidden = true;
-
-      renderBest();
-      board.innerHTML = "";
-
-      const deck = shuffle([...emojis, ...emojis]);
-
-      deck.forEach((emoji, index) => {
-        const card = document.createElement("button");
-        card.className = "card";
-        card.type = "button";
-        card.dataset.emoji = emoji;
-        card.setAttribute("aria-label", "Card " + (index + 1));
-
-        card.innerHTML = `
-          <span class="card-inner">
-            <span class="face face-front">?</span>
-            <span class="face face-back"></span>
-          </span>
-        `;
-
-        card.querySelector(".face-back").textContent = emoji;
-        card.addEventListener("click", flipCard);
-        board.appendChild(card);
-      });
+    function loadBoard() {
+      try {
+        const data = JSON.parse(localStorage.getItem(LB_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
     }
 
-    function flipCard(event) {
-      const card = event.currentTarget;
+    function saveBoard(list) {
+      try {
+        localStorage.setItem(LB_KEY, JSON.stringify(list.slice(-100)));
+      } catch {
+        // Browser storage may be disabled. Game still works.
+      }
+    }
 
+    function compareEntries(a, b) {
       if (
-        locked ||
-        card.classList.contains("flipped") ||
-        card.classList.contains("matched")
+        a.mode === "duo" &&
+        b.mode === "duo" &&
+        Number(a.pairs) !== Number(b.pairs)
       ) {
+        return Number(b.pairs) - Number(a.pairs);
+      }
+
+      if (Number(a.moves) !== Number(b.moves)) {
+        return Number(a.moves) - Number(b.moves);
+      }
+
+      if (Number(a.seconds) !== Number(b.seconds)) {
+        return Number(a.seconds) - Number(b.seconds);
+      }
+
+      return String(a.date || "").localeCompare(String(b.date || ""));
+    }
+
+    function filteredEntries() {
+      const mode = els.mode.value;
+      const difficulty = els.difficulty.value;
+
+      return loadBoard()
+        .filter(entry => entry && entry.mode === mode && entry.difficulty === difficulty)
+        .sort(compareEntries);
+    }
+
+    function bestSummary(entry) {
+      if (!entry) return "--";
+
+      if (entry.mode === "duo") {
+        return `${entry.name}: ${entry.pairs}p / ${entry.moves}m / ${entry.seconds}s`;
+      }
+
+      return `${entry.moves}m / ${entry.seconds}s`;
+    }
+
+    function renderLeaderboard() {
+      const entries = filteredEntries().slice(0, 5);
+      els.lbList.innerHTML = "";
+
+      if (!entries.length) {
+        const li = document.createElement("li");
+        li.className = "lb-empty";
+        li.textContent = "No scores yet — be the first!";
+        els.lbList.appendChild(li);
         return;
       }
 
-      if (!started) {
-        started = true;
-        startTimer();
-        messageEl.textContent = "Find the matching pairs!";
-      }
+      entries.forEach((entry, index) => {
+        const li = document.createElement("li");
 
-      card.classList.add("flipped");
-      flippedCards.push(card);
+        const name = document.createElement("span");
+        name.className = "lb-name";
+        name.textContent = `${index + 1}. ${entry.name || "Player"}`;
 
-      if (flippedCards.length === 2) {
-        moves++;
-        movesEl.textContent = moves;
-        locked = true;
+        const score = document.createElement("span");
+        score.className = "lb-score";
 
-        const round = gameRound;
-        const first = flippedCards[0];
-        const second = flippedCards[1];
-
-        if (first.dataset.emoji === second.dataset.emoji) {
-          setTimeout(() => {
-            if (round !== gameRound) return;
-
-            first.classList.add("matched");
-            second.classList.add("matched");
-            matchedPairs++;
-            flippedCards = [];
-            locked = false;
-
-            if (matchedPairs === emojis.length) {
-              endGame();
-            }
-          }, 350);
+        if (entry.mode === "duo") {
+          score.textContent = `${entry.pairs} pairs • ${entry.moves} moves • ${entry.seconds}s`;
         } else {
-          setTimeout(() => {
-            if (round !== gameRound) return;
-
-            first.classList.remove("flipped");
-            second.classList.remove("flipped");
-            flippedCards = [];
-            locked = false;
-            messageEl.textContent = "No match — try again!";
-          }, 750);
+          score.textContent = `${entry.moves} moves • ${entry.seconds}s`;
         }
+
+        li.append(name, score);
+        els.lbList.appendChild(li);
+      });
+    }
+
+    function renderBest() {
+      const top = filteredEntries()[0];
+      els.best.textContent = bestSummary(top);
+    }
+
+    function renderScorebar() {
+      const isDuo = els.mode.value === "duo";
+      els.scorebar.hidden = !isDuo;
+      if (!isDuo) return;
+
+      const names = getNames();
+
+      els.p1Name.textContent = names[0];
+      els.p2Name.textContent = names[1];
+
+      els.p1Score.textContent = `${scores[0]} pair${scores[0] === 1 ? "" : "s"}`;
+      els.p2Score.textContent = `${scores[1]} pair${scores[1] === 1 ? "" : "s"}`;
+
+      els.p1Box.classList.toggle("active", turn === 0);
+      els.p2Box.classList.toggle("active", turn === 1);
+    }
+
+    function ensureAudio() {
+      if (!soundOn) return null;
+
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        return audioCtx;
+      } catch {
+        return null;
       }
     }
 
-    function endGame() {
-      stopTimer();
+    function beep(freq, duration, type, volume, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
 
-      const isNewBest = saveBest();
-      renderBest();
+      const start = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
 
-      messageEl.textContent = `Finished in ${moves} moves and ${seconds}s!`;
-      finalText.textContent = `${moves} moves • ${seconds} seconds`;
-      bestText.textContent = isNewBest
-        ? "New best score! 🎉"
-        : `Best: ${best.moves} moves / ${best.seconds}s`;
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
 
-      winPopup.hidden = false;
-      confetti();
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc.start(start);
+      osc.stop(start + duration + 0.03);
     }
 
-    function saveBest() {
-      const current = {
-        moves: moves,
-        seconds: seconds
-      };
+    function playFlip() {
+      beep(420, 0.08, "triangle", 0.025);
+    }
 
-      const isBetter =
-        !best ||
-        current.moves < best.moves ||
-        (current.moves === best.moves && current.seconds < best.seconds);
+    function playMatch() {
+      beep(660, 0.12, "sine", 0.05);
+      beep(880, 0.16, "sine", 0.045, 0.1);
+    }
 
-      if (isBetter) {
-        best = current;
-        localStorage.setItem(BEST_KEY, JSON.stringify(best));
-        return true;
-      }
+    function playWrong() {
+      beep(180, 0.18, "sawtooth", 0.035);
+    }
 
-      return false;
+    function playWin() {
+      [523, 659, 784, 1047].forEach((freq, i) => {
+        beep(freq, 0.18, "sine", 0.05, i * 0.12);
+      });
     }
 
     function confetti() {
       const items = ["🎉", "⭐", "🍕", "🚀", "😄", "🌈", "⚡"];
 
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < 34; i++) {
         const piece = document.createElement("div");
         piece.className = "confetti";
         piece.textContent = items[Math.floor(Math.random() * items.length)];
@@ -472,8 +764,248 @@
       }
     }
 
-    restartBtn.addEventListener("click", startGame);
-    playAgainBtn.addEventListener("click", startGame);
+    function startGame() {
+      gameRound++;
+      stopTimer();
+
+      const mode = els.mode.value;
+      cfg = DIFFICULTIES[els.difficulty.value];
+
+      els.player2Field.hidden = mode !== "duo";
+
+      flippedCards = [];
+      matchedPairs = 0;
+      moves = 0;
+      seconds = 0;
+      locked = false;
+      started = false;
+      scores = [0, 0];
+      turn = 0;
+
+      els.moves.textContent = "0";
+      els.time.textContent = "0s";
+      els.winPopup.hidden = true;
+      els.message.textContent =
+        mode === "duo"
+          ? `${getNames()[0]} starts! Click any card.`
+          : "Click any card to start!";
+
+      els.board.innerHTML = "";
+      els.board.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
+
+      renderScorebar();
+      renderBest();
+      renderLeaderboard();
+
+      const deck = shuffle([...cfg.emojis, ...cfg.emojis]);
+
+      deck.forEach((emoji, index) => {
+        const card = document.createElement("button");
+        card.className = "card";
+        card.type = "button";
+        card.dataset.emoji = emoji;
+        card.setAttribute("aria-label", `Hidden card ${index + 1}`);
+
+        card.innerHTML = `
+          <span class="card-inner">
+            <span class="face face-front">?</span>
+            <span class="face face-back"></span>
+          </span>
+        `;
+
+        card.querySelector(".face-back").textContent = emoji;
+        card.addEventListener("click", () => flipCard(card));
+        els.board.appendChild(card);
+      });
+    }
+
+    function flipCard(card) {
+      if (
+        locked ||
+        card.classList.contains("flipped") ||
+        card.classList.contains("matched")
+      ) {
+        return;
+      }
+
+      ensureAudio();
+
+      if (!started) {
+        started = true;
+        startTimer();
+      }
+
+      card.classList.add("flipped");
+      card.setAttribute("aria-label", "Revealed card");
+      playFlip();
+      flippedCards.push(card);
+
+      if (flippedCards.length === 1) {
+        if (els.mode.value === "duo") {
+          els.message.textContent = `${getNames()[turn]} — pick one more card.`;
+        }
+        return;
+      }
+
+      moves++;
+      els.moves.textContent = moves;
+      locked = true;
+
+      const round = gameRound;
+      const first = flippedCards[0];
+      const second = flippedCards[1];
+
+      if (first.dataset.emoji === second.dataset.emoji) {
+        setTimeout(() => {
+          if (round !== gameRound) return;
+
+          first.classList.add("matched");
+          second.classList.add("matched");
+          first.setAttribute("aria-label", "Matched card");
+          second.setAttribute("aria-label", "Matched card");
+
+          matchedPairs++;
+          scores[turn]++;
+          flippedCards = [];
+          locked = false;
+
+          playMatch();
+          renderScorebar();
+
+          if (matchedPairs === cfg.pairs) {
+            endGame();
+            return;
+          }
+
+          els.message.textContent =
+            els.mode.value === "duo"
+              ? `${getNames()[turn]} matched! Go again.`
+              : "Nice match!";
+        }, 350);
+      } else {
+        setTimeout(() => {
+          if (round !== gameRound) return;
+
+          first.classList.remove("flipped");
+          second.classList.remove("flipped");
+          first.setAttribute("aria-label", "Hidden card");
+          second.setAttribute("aria-label", "Hidden card");
+
+          flippedCards = [];
+          locked = false;
+          playWrong();
+
+          if (els.mode.value === "duo") {
+            turn = 1 - turn;
+            renderScorebar();
+            els.message.textContent = `${getNames()[turn]}'s turn.`;
+          } else {
+            els.message.textContent = "No match — try again!";
+          }
+        }, 750);
+      }
+    }
+
+    function saveScore(entry) {
+      const all = loadBoard();
+      all.push(entry);
+      saveBoard(all);
+
+      const top = all
+        .filter(item => item && item.mode === entry.mode && item.difficulty === entry.difficulty)
+        .sort(compareEntries)[0];
+
+      return Boolean(top && top.id === entry.id);
+    }
+
+    function endGame() {
+      stopTimer();
+
+      const names = getNames();
+      const mode = els.mode.value;
+      const difficulty = els.difficulty.value;
+
+      let title;
+      let final;
+      let entryName;
+      let entryPairs;
+
+      if (mode === "duo") {
+        if (scores[0] === scores[1]) {
+          title = "It's a tie!";
+          entryName = `${names[0]} & ${names[1]} tie`;
+          entryPairs = scores[0];
+        } else {
+          const winner = scores[0] > scores[1] ? 0 : 1;
+          title = `${names[winner]} wins! 🎉`;
+          entryName = names[winner];
+          entryPairs = scores[winner];
+        }
+
+        final = `${names[0]}: ${scores[0]} pairs • ${names[1]}: ${scores[1]} pairs • ${moves} moves • ${seconds}s`;
+      } else {
+        title = "All pairs matched!";
+        entryName = names[0];
+        entryPairs = scores[0];
+        final = `${entryPairs} pairs matched in ${moves} moves and ${seconds}s.`;
+      }
+
+      const entry = {
+        id: `${Date.now()}-${Math.random()}`,
+        name: entryName,
+        pairs: entryPairs,
+        moves: moves,
+        seconds: seconds,
+        mode: mode,
+        difficulty: difficulty,
+        date: new Date().toISOString()
+      };
+
+      const isNewBest = saveScore(entry);
+      const currentBest = filteredEntries()[0];
+
+      els.popupTitle.textContent = title;
+      els.finalText.textContent = final;
+      els.bestText.textContent = isNewBest
+        ? "New local best! 🎉"
+        : `Best: ${bestSummary(currentBest)}`;
+      els.winPopup.hidden = false;
+
+      playWin();
+      confetti();
+      renderBest();
+      renderLeaderboard();
+    }
+
+    els.restart.addEventListener("click", startGame);
+    els.playAgain.addEventListener("click", startGame);
+    els.difficulty.addEventListener("change", startGame);
+    els.mode.addEventListener("change", startGame);
+
+    els.player1.addEventListener("input", renderScorebar);
+    els.player2.addEventListener("input", renderScorebar);
+
+    els.soundBtn.addEventListener("click", () => {
+      soundOn = !soundOn;
+      els.soundBtn.textContent = `Sound: ${soundOn ? "On" : "Off"}`;
+      els.soundBtn.classList.toggle("secondary", !soundOn);
+
+      if (soundOn) beep(600, 0.08, "sine", 0.04);
+    });
+
+    els.clearLb.addEventListener("click", () => {
+      const ok = confirm("Clear the local leaderboard on this browser?");
+      if (!ok) return;
+
+      try {
+        localStorage.removeItem(LB_KEY);
+      } catch {
+        // Ignore storage errors.
+      }
+
+      renderBest();
+      renderLeaderboard();
+    });
 
     startGame();
   </script>
