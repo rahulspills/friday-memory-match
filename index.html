@@ -62,7 +62,7 @@
 
     .game {
       position: relative;
-      width: min(100%, 640px);
+      width: min(100%, 680px);
       margin: auto 0;
       padding: 24px;
       border-radius: 28px;
@@ -136,6 +136,7 @@
       color: #dff6ff;
       background: rgba(34, 211, 238, 0.12);
       border: 1px solid rgba(34, 211, 238, 0.35);
+      white-space: nowrap;
     }
 
     .setup {
@@ -144,7 +145,7 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 9px;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
     }
 
     .field {
@@ -153,6 +154,10 @@
       background: var(--panel-soft);
       border: 1px solid rgba(255, 255, 255, 0.08);
       text-align: left;
+    }
+
+    .field.wide {
+      grid-column: 1 / -1;
     }
 
     .field label {
@@ -165,7 +170,7 @@
       text-transform: uppercase;
     }
 
-    .field input,
+    .field input:not([type="checkbox"]),
     .field select {
       width: 100%;
       padding: 10px 11px;
@@ -188,11 +193,86 @@
       color: var(--text);
     }
 
-    .field input:focus,
+    .field input:not([type="checkbox"]):focus,
     .field select:focus {
       border-color: rgba(34, 211, 238, 0.7);
       box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.12);
       background: rgba(255, 255, 255, 0.09);
+    }
+
+    .field input:disabled,
+    .field select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .theme-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .theme-chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 11px;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .theme-chip:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .theme-chip.active {
+      border-color: rgba(34, 211, 238, 0.65);
+      background: rgba(34, 211, 238, 0.16);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.08);
+    }
+
+    .theme-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: #dbeafe;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .toggle-row input[type="checkbox"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .settings-note {
+      position: relative;
+      z-index: 1;
+      margin: 4px 2px 12px;
+      color: var(--muted);
+      font-size: 0.72rem;
     }
 
     .toprow {
@@ -203,6 +283,9 @@
 
     .toprow .btn {
       flex: 1;
+      min-width: 0;
+      padding-left: 10px;
+      padding-right: 10px;
     }
 
     button {
@@ -221,17 +304,25 @@
       transition:
         transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
         filter 0.24s ease,
-        box-shadow 0.24s ease;
+        box-shadow 0.24s ease,
+        opacity 0.24s ease;
     }
 
-    .btn:hover {
+    .btn:hover:not(:disabled) {
       transform: translateY(-2px);
       filter: brightness(1.08);
       box-shadow: 0 14px 30px rgba(124, 92, 255, 0.32);
     }
 
-    .btn:active {
+    .btn:active:not(:disabled) {
       transform: translateY(0) scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
     }
 
     .btn.secondary {
@@ -241,7 +332,7 @@
       box-shadow: none;
     }
 
-    .btn.secondary:hover {
+    .btn.secondary:hover:not(:disabled) {
       filter: brightness(1.12);
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
     }
@@ -283,6 +374,69 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    .progress-wrap {
+      margin-bottom: 10px;
+      padding: 9px 11px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .progress-head strong {
+      color: var(--text);
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--green), var(--gold));
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.35);
+      transition: width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .turn-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 10px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      color: #eaffff;
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(124, 92, 255, 0.16));
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .turn-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--cyan);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.9);
+      animation: turnPulse 1.4s ease-in-out infinite;
     }
 
     .scorebar {
@@ -440,6 +594,13 @@
       background: linear-gradient(145deg, #ffffff, #eef2ff);
     }
 
+    .card.previewing .face-back {
+      border-color: rgba(34, 211, 238, 0.45);
+      box-shadow:
+        0 0 0 3px rgba(34, 211, 238, 0.1),
+        0 12px 28px rgba(0, 0, 0, 0.24);
+    }
+
     .card.matched {
       cursor: default;
       pointer-events: none;
@@ -454,12 +615,21 @@
       animation: matchPop 0.58s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 
+    .card.hint .face-back {
+      border-color: rgba(255, 200, 87, 0.8);
+      background: linear-gradient(145deg, #fff7d6, #fff1b8);
+      box-shadow:
+        0 0 0 3px rgba(255, 200, 87, 0.16),
+        0 12px 26px rgba(245, 158, 11, 0.22);
+    }
+
     .card.wrong {
       animation: softShake 0.42s ease both;
     }
 
     .card.wrong .face-back {
       background: linear-gradient(145deg, #fff1f2, #ffe4e6);
+      border-color: rgba(251, 113, 133, 0.55);
     }
 
     .message {
@@ -549,7 +719,7 @@
     }
 
     .popup-box {
-      width: min(100%, 390px);
+      width: min(100%, 430px);
       padding: 26px;
       border-radius: 24px;
       text-align: center;
@@ -584,9 +754,65 @@
       line-height: 1.45;
     }
 
-    .popup-box .btn {
+    .popup-actions {
+      display: grid;
+      gap: 8px;
       margin-top: 14px;
+    }
+
+    .popup-actions .btn {
       width: 100%;
+    }
+
+    .text-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .text-btn:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .result-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .result-card {
+      min-width: 0;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      transition: 0.25s ease;
+    }
+
+    .result-card.winner {
+      border-color: rgba(255, 200, 87, 0.65);
+      background: rgba(255, 200, 87, 0.12);
+      box-shadow: 0 0 0 3px rgba(255, 200, 87, 0.08);
+    }
+
+    .result-card strong {
+      display: block;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .result-card span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 0.74rem;
     }
 
     [hidden] {
@@ -600,6 +826,18 @@
       pointer-events: none;
       font-size: 22px;
       animation: confettiFloat 2.8s cubic-bezier(0.18, 0.7, 0.25, 1) forwards;
+    }
+
+    @keyframes turnPulse {
+      0%,
+      100% {
+        transform: scale(1);
+        opacity: 0.8;
+      }
+      50% {
+        transform: scale(1.35);
+        opacity: 1;
+      }
     }
 
     @keyframes matchPop {
@@ -684,6 +922,19 @@
         grid-template-columns: 1fr;
       }
 
+      .field.wide {
+        grid-column: auto;
+      }
+
+      .toprow {
+        flex-wrap: wrap;
+      }
+
+      .toprow .btn {
+        min-width: 92px;
+        font-size: 0.78rem;
+      }
+
       .board {
         gap: 7px;
       }
@@ -725,7 +976,7 @@
 
       <div class="title-copy">
         <h1>Memory Match Party</h1>
-        <p class="subtitle">Soft cards, quick rounds, big bragging rights.</p>
+        <p class="subtitle">Preview, match, hint, and challenge your friends.</p>
       </div>
 
       <span class="pill" id="modePill">Solo</span>
@@ -758,10 +1009,26 @@
           <option value="duo">2 Players</option>
         </select>
       </div>
+
+      <div class="field wide">
+        <label>Theme</label>
+        <div class="theme-grid" id="themeGrid"></div>
+      </div>
+
+      <div class="field wide" id="tournamentField" hidden>
+        <label for="bestOf3">Tournament</label>
+        <div class="toggle-row">
+          <input id="bestOf3" type="checkbox" />
+          <span>Best of 3 rounds</span>
+        </div>
+      </div>
     </section>
+
+    <p class="settings-note" id="settingsNote">Edit settings, then press New Game.</p>
 
     <div class="toprow">
       <button class="btn secondary" id="soundBtn">Sound: On</button>
+      <button class="btn secondary" id="hintBtn">Hint (1)</button>
       <button class="btn" id="restart">New Game</button>
     </div>
 
@@ -778,6 +1045,21 @@
         <span>Best</span>
         <strong id="best">--</strong>
       </div>
+    </section>
+
+    <section class="progress-wrap">
+      <div class="progress-head">
+        <span>Progress</span>
+        <strong id="progressText">0 / 8 pairs</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section class="turn-banner" id="turnBanner" hidden>
+      <span class="turn-pulse"></span>
+      <span id="turnText">Current turn: Player 1</span>
     </section>
 
     <section class="scorebar" id="scorebar" hidden>
@@ -800,14 +1082,14 @@
 
     <section class="board" id="board"></section>
 
-    <p class="message" id="message">Click any card to start!</p>
+    <p class="message" id="message">Edit settings, then press New Game.</p>
 
     <section class="leaderboard">
       <div class="lb-head">
         <h3>Local Leaderboard</h3>
         <button class="btn small secondary" id="clearLb">Clear</button>
       </div>
-      <p class="lb-note">Saved on this browser only. Scores are grouped by mode and difficulty.</p>
+      <p class="lb-note">Saved on this browser only. Grouped by mode, difficulty, and theme.</p>
       <ol class="lb-list" id="lbList"></ol>
     </section>
   </main>
@@ -816,32 +1098,75 @@
     <div class="popup-box">
       <div class="win-icon">🏆</div>
       <h2 id="popupTitle">All pairs matched!</h2>
+
+      <div class="result-cards" id="resultCards" hidden>
+        <div class="result-card" id="resultP1Card">
+          <strong id="resultP1Name">Player 1</strong>
+          <span id="resultP1Score">0 pairs</span>
+        </div>
+        <div class="result-card" id="resultP2Card">
+          <strong id="resultP2Name">Player 2</strong>
+          <span id="resultP2Score">0 pairs</span>
+        </div>
+      </div>
+
       <p id="finalText"></p>
       <p id="bestText"></p>
-      <button class="btn" id="playAgain">Play Again</button>
+
+      <div class="popup-actions">
+        <button class="btn" id="playAgain">Play Again</button>
+        <button class="btn secondary" id="copyResult">Copy Result</button>
+        <button class="text-btn" id="changeSetup">Change setup</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const DIFFICULTIES = {
-      easy: {
-        pairs: 6,
-        cols: 4,
-        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉"]
+    const THEMES = {
+      space: {
+        label: "Space",
+        icon: "🚀",
+        emojis: ["🚀", "🪐", "🌙", "⭐", "☄️", "👽", "🛸", "🌌", "🔭", "🧑‍🚀"]
       },
-      normal: {
-        pairs: 8,
-        cols: 4,
-        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉", "🌈", "⚡"]
+      food: {
+        label: "Food",
+        icon: "🍕",
+        emojis: ["🍕", "🍔", "🍟", "🍩", "🍣", "🍎", "🍇", "🍪", "🥑", "🌮"]
       },
-      hard: {
-        pairs: 10,
-        cols: 5,
-        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉", "🌈", "⚡", "🐶", "🍩"]
+      animals: {
+        label: "Animals",
+        icon: "🐶",
+        emojis: ["🐶", "🐱", "🦊", "🐯", "🐼", "🦁", "🐸", "🐻", "🐨", "🐷"]
+      },
+      sports: {
+        label: "Sports",
+        icon: "⚽",
+        emojis: ["⚽", "🏀", "🏈", "🎾", "🏓", "🏐", "⚾", "🎯", "🏆", "🥅"]
+      },
+      party: {
+        label: "Party",
+        icon: "🎉",
+        emojis: ["🎉", "🎊", "🎈", "🎁", "🎧", "🌈", "✨", "🪩", "🕺", "💃"]
       }
     };
 
-    const LB_KEY = "memoryMatchParty_v5";
+    const DIFFICULTIES = {
+      easy: {
+        pairs: 6,
+        cols: 4
+      },
+      normal: {
+        pairs: 8,
+        cols: 4
+      },
+      hard: {
+        pairs: 10,
+        cols: 5
+      }
+    };
+
+    const SETTINGS_KEY = "memoryMatchParty_settings_v6";
+    const LB_KEY = "memoryMatchParty_v6";
 
     const els = {
       modePill: document.getElementById("modePill"),
@@ -850,11 +1175,20 @@
       player2Field: document.getElementById("player2Field"),
       difficulty: document.getElementById("difficulty"),
       mode: document.getElementById("mode"),
+      themeGrid: document.getElementById("themeGrid"),
+      bestOf3: document.getElementById("bestOf3"),
+      tournamentField: document.getElementById("tournamentField"),
+      settingsNote: document.getElementById("settingsNote"),
       soundBtn: document.getElementById("soundBtn"),
+      hintBtn: document.getElementById("hintBtn"),
       restart: document.getElementById("restart"),
       moves: document.getElementById("moves"),
       time: document.getElementById("time"),
       best: document.getElementById("best"),
+      progressText: document.getElementById("progressText"),
+      progressFill: document.getElementById("progressFill"),
+      turnBanner: document.getElementById("turnBanner"),
+      turnText: document.getElementById("turnText"),
       scorebar: document.getElementById("scorebar"),
       p1Box: document.getElementById("p1Box"),
       p1Name: document.getElementById("p1Name"),
@@ -868,24 +1202,49 @@
       clearLb: document.getElementById("clearLb"),
       winPopup: document.getElementById("winPopup"),
       popupTitle: document.getElementById("popupTitle"),
+      resultCards: document.getElementById("resultCards"),
+      resultP1Card: document.getElementById("resultP1Card"),
+      resultP1Name: document.getElementById("resultP1Name"),
+      resultP1Score: document.getElementById("resultP1Score"),
+      resultP2Card: document.getElementById("resultP2Card"),
+      resultP2Name: document.getElementById("resultP2Name"),
+      resultP2Score: document.getElementById("resultP2Score"),
       finalText: document.getElementById("finalText"),
       bestText: document.getElementById("bestText"),
-      playAgain: document.getElementById("playAgain")
+      playAgain: document.getElementById("playAgain"),
+      copyResult: document.getElementById("copyResult"),
+      changeSetup: document.getElementById("changeSetup")
     };
 
     let cfg = DIFFICULTIES.normal;
+    let currentTheme = "party";
+    let activeNames = ["Player 1", "Player 2"];
     let flippedCards = [];
     let matchedPairs = 0;
     let moves = 0;
     let seconds = 0;
     let timer = null;
+    let previewTimeouts = [];
+    let hintTimeout = null;
     let locked = false;
+    let previewing = false;
     let started = false;
+    let gameFinished = false;
     let gameRound = 0;
     let scores = [0, 0];
     let turn = 0;
     let soundOn = true;
     let audioCtx = null;
+    let settingsLocked = false;
+    let hintUsed = false;
+    let shareText = "";
+    let popupAction = "again";
+    let tournament = {
+      active: false,
+      round: 1,
+      wins: [0, 0],
+      finished: false
+    };
 
     function cleanName(value, fallback) {
       const v = String(value || "").trim().slice(0, 14);
@@ -899,8 +1258,8 @@
       ];
     }
 
-    function updateModePill() {
-      els.modePill.textContent = els.mode.value === "duo" ? "2 Players" : "Solo";
+    function currentNames() {
+      return settingsLocked && activeNames.length ? activeNames : getNames();
     }
 
     function shuffle(array) {
@@ -909,6 +1268,126 @@
         [array[i], array[j]] = [array[j], array[i]];
       }
       return array;
+    }
+
+    function getThemeEmojis() {
+      const theme = THEMES[currentTheme] || THEMES.party;
+      return theme.emojis.slice(0, cfg.pairs);
+    }
+
+    function boardColumns() {
+      const isSmall = window.matchMedia("(max-width: 520px)").matches;
+      return isSmall ? 4 : cfg.cols;
+    }
+
+    function loadSettings() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+
+        els.player1.value = cleanName(s.player1, "Player 1");
+        els.player2.value = cleanName(s.player2, "Player 2");
+
+        if (DIFFICULTIES[s.difficulty]) els.difficulty.value = s.difficulty;
+        if (["solo", "duo"].includes(s.mode)) els.mode.value = s.mode;
+        if (THEMES[s.theme]) currentTheme = s.theme;
+
+        soundOn = s.soundOn !== false;
+        els.bestOf3.checked = Boolean(s.bestOf3);
+      } catch {
+        // Ignore invalid saved settings.
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(
+          SETTINGS_KEY,
+          JSON.stringify({
+            player1: els.player1.value,
+            player2: els.player2.value,
+            difficulty: els.difficulty.value,
+            mode: els.mode.value,
+            theme: currentTheme,
+            soundOn: soundOn,
+            bestOf3: els.bestOf3.checked
+          })
+        );
+      } catch {
+        // Storage may be disabled.
+      }
+    }
+
+    function renderThemeChips() {
+      els.themeGrid.innerHTML = "";
+
+      Object.entries(THEMES).forEach(([key, theme]) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "theme-chip" + (key === currentTheme ? " active" : "");
+        btn.textContent = `${theme.icon} ${theme.label}`;
+        btn.disabled = settingsLocked;
+
+        btn.addEventListener("click", () => {
+          if (settingsLocked) return;
+
+          currentTheme = key;
+          renderThemeChips();
+          saveSettings();
+          els.message.textContent = `Theme set to ${theme.label}. Press New Game to start.`;
+        });
+
+        els.themeGrid.appendChild(btn);
+      });
+    }
+
+    function renderModeUI() {
+      const isDuo = els.mode.value === "duo";
+
+      els.player2Field.hidden = !isDuo;
+      els.tournamentField.hidden = !isDuo;
+
+      if (!isDuo) {
+        els.modePill.textContent = "Solo";
+      } else if (tournament.active && !tournament.finished) {
+        els.modePill.textContent = `Best of 3 - R${tournament.round}`;
+      } else {
+        els.modePill.textContent = "2 Players";
+      }
+
+      els.turnBanner.hidden = !(isDuo && settingsLocked && !gameFinished);
+    }
+
+    function updateButtons() {
+      els.hintBtn.textContent = hintUsed ? "Hint: Used" : "Hint (1)";
+
+      const canHint =
+        settingsLocked &&
+        started &&
+        !previewing &&
+        !locked &&
+        !gameFinished &&
+        !hintUsed;
+
+      els.hintBtn.disabled = !canHint;
+
+      els.soundBtn.textContent = `Sound: ${soundOn ? "On" : "Off"}`;
+      els.soundBtn.classList.toggle("secondary", !soundOn);
+    }
+
+    function setSettingsLocked(value) {
+      settingsLocked = value;
+
+      [els.player1, els.player2, els.difficulty, els.mode, els.bestOf3].forEach(control => {
+        control.disabled = settingsLocked;
+      });
+
+      els.settingsNote.textContent = settingsLocked
+        ? "Settings are locked while this game is running."
+        : "Edit settings, then press New Game.";
+
+      renderThemeChips();
+      renderModeUI();
+      updateButtons();
     }
 
     function startTimer() {
@@ -927,7 +1406,19 @@
       }
     }
 
-    function loadBoard() {
+    function clearPreviewTimeouts() {
+      previewTimeouts.forEach(id => clearTimeout(id));
+      previewTimeouts = [];
+    }
+
+    function clearHintTimeout() {
+      if (hintTimeout) {
+        clearTimeout(hintTimeout);
+        hintTimeout = null;
+      }
+    }
+
+    function loadScores() {
       try {
         const data = JSON.parse(localStorage.getItem(LB_KEY) || "[]");
         return Array.isArray(data) ? data : [];
@@ -936,11 +1427,11 @@
       }
     }
 
-    function saveBoard(list) {
+    function saveScores(list) {
       try {
-        localStorage.setItem(LB_KEY, JSON.stringify(list.slice(-100)));
+        localStorage.setItem(LB_KEY, JSON.stringify(list.slice(-120)));
       } catch {
-        // Storage may be disabled. The game still works.
+        // Storage may be disabled.
       }
     }
 
@@ -965,11 +1456,13 @@
     }
 
     function filteredEntries() {
-      const mode = els.mode.value;
-      const difficulty = els.difficulty.value;
-
-      return loadBoard()
-        .filter(entry => entry && entry.mode === mode && entry.difficulty === difficulty)
+      return loadScores()
+        .filter(entry =>
+          entry &&
+          entry.mode === els.mode.value &&
+          entry.difficulty === els.difficulty.value &&
+          entry.theme === currentTheme
+        )
         .sort(compareEntries);
     }
 
@@ -977,7 +1470,7 @@
       if (!entry) return "--";
 
       if (entry.mode === "duo") {
-        return `${entry.name}: ${entry.pairs}p / ${entry.moves}m / ${entry.seconds}s`;
+        return `${entry.name}: ${entry.pairs}p`;
       }
 
       return `${entry.moves}m / ${entry.seconds}s`;
@@ -1006,9 +1499,9 @@
         score.className = "lb-score";
 
         if (entry.mode === "duo") {
-          score.textContent = `${entry.pairs} pairs - ${entry.moves} moves - ${entry.seconds}s`;
+          score.textContent = `${entry.pairs}p - ${entry.moves}m - ${entry.seconds}s`;
         } else {
-          score.textContent = `${entry.moves} moves - ${entry.seconds}s`;
+          score.textContent = `${entry.moves}m - ${entry.seconds}s`;
         }
 
         li.append(name, score);
@@ -1021,13 +1514,19 @@
       els.best.textContent = bestSummary(top);
     }
 
+    function renderProgress() {
+      const percent = cfg.pairs ? Math.round((matchedPairs / cfg.pairs) * 100) : 0;
+      els.progressText.textContent = `${matchedPairs} / ${cfg.pairs} pairs`;
+      els.progressFill.style.width = `${percent}%`;
+    }
+
     function renderScorebar() {
       const isDuo = els.mode.value === "duo";
       els.scorebar.hidden = !isDuo;
 
       if (!isDuo) return;
 
-      const names = getNames();
+      const names = currentNames();
 
       els.p1Name.textContent = names[0];
       els.p2Name.textContent = names[1];
@@ -1037,6 +1536,24 @@
 
       els.p1Box.classList.toggle("active", turn === 0);
       els.p2Box.classList.toggle("active", turn === 1);
+
+      els.turnText.textContent = `Current turn: ${names[turn]}`;
+    }
+
+    function renderResultCards(show, winnerIndex) {
+      els.resultCards.hidden = !show;
+
+      if (!show) return;
+
+      const names = currentNames();
+
+      els.resultP1Name.textContent = names[0];
+      els.resultP2Name.textContent = names[1];
+      els.resultP1Score.textContent = `${scores[0]} pairs`;
+      els.resultP2Score.textContent = `${scores[1]} pairs`;
+
+      els.resultP1Card.classList.toggle("winner", winnerIndex === 0);
+      els.resultP2Card.classList.toggle("winner", winnerIndex === 1);
     }
 
     function ensureAudio() {
@@ -1097,7 +1614,7 @@
     }
 
     function confetti() {
-      const items = ["🎉", "⭐", "🍕", "🚀", "😄", "🌈", "⚡"];
+      const items = ["🎉", "⭐", "🍕", "🚀", "😄", "🌈", "⚡", "🏆"];
 
       for (let i = 0; i < 34; i++) {
         const piece = document.createElement("div");
@@ -1113,41 +1630,66 @@
       }
     }
 
-    function startGame() {
+    function startFreshGame() {
+      const useTournament = els.mode.value === "duo" && els.bestOf3.checked;
+
+      tournament = {
+        active: useTournament,
+        round: 1,
+        wins: [0, 0],
+        finished: false
+      };
+
+      startRound();
+    }
+
+    function startNextRound() {
+      if (!tournament.active || tournament.finished) {
+        startFreshGame();
+        return;
+      }
+
+      tournament.round += 1;
+      startRound();
+    }
+
+    function startRound() {
       gameRound++;
       stopTimer();
+      clearPreviewTimeouts();
+      clearHintTimeout();
 
-      const mode = els.mode.value;
-      cfg = DIFFICULTIES[els.difficulty.value];
-
-      updateModePill();
-      els.player2Field.hidden = mode !== "duo";
+      cfg = DIFFICULTIES[els.difficulty.value] || DIFFICULTIES.normal;
+      activeNames = getNames();
 
       flippedCards = [];
       matchedPairs = 0;
       moves = 0;
       seconds = 0;
-      locked = false;
+      locked = true;
+      previewing = true;
       started = false;
+      gameFinished = false;
       scores = [0, 0];
       turn = 0;
+      hintUsed = false;
+      shareText = "";
+      popupAction = "again";
 
       els.moves.textContent = "0";
       els.time.textContent = "0s";
       els.winPopup.hidden = true;
-      els.message.textContent =
-        mode === "duo"
-          ? `${getNames()[0]} starts! Pick any card.`
-          : "Click any card to start!";
+      els.copyResult.textContent = "Copy Result";
+
+      saveSettings();
+      setSettingsLocked(true);
+      renderModeUI();
 
       els.board.innerHTML = "";
-      els.board.style.gridTemplateColumns = `repeat(${cfg.cols}, minmax(0, 1fr))`;
+      els.board.style.gridTemplateColumns = `repeat(${boardColumns()}, minmax(0, 1fr))`;
 
-      renderScorebar();
-      renderBest();
-      renderLeaderboard();
-
-      const deck = shuffle([...cfg.emojis, ...cfg.emojis]);
+      const emojis = getThemeEmojis();
+      const deck = shuffle([...emojis, ...emojis]);
 
       deck.forEach((emoji, index) => {
         const card = document.createElement("button");
@@ -1167,22 +1709,75 @@
         card.addEventListener("click", () => flipCard(card));
         els.board.appendChild(card);
       });
+
+      renderProgress();
+      renderScorebar();
+      renderBest();
+      renderLeaderboard();
+
+      startPreview();
+    }
+
+    function startPreview() {
+      clearPreviewTimeouts();
+
+      const round = gameRound;
+      const cards = [...els.board.querySelectorAll(".card")];
+
+      cards.forEach(card => {
+        card.classList.add("flipped", "previewing");
+        card.setAttribute("aria-label", "Preview card");
+      });
+
+      const steps = [
+        { at: 0, text: "Memorize the cards... 3" },
+        { at: 1000, text: "Memorize the cards... 2" },
+        { at: 2000, text: "Memorize the cards... 1" },
+        { at: 3000, text: null }
+      ];
+
+      steps.forEach(step => {
+        previewTimeouts.push(
+          setTimeout(() => {
+            if (round !== gameRound) return;
+
+            if (step.text !== null) {
+              els.message.textContent = step.text;
+              return;
+            }
+
+            cards.forEach(card => {
+              card.classList.remove("flipped", "previewing");
+              card.setAttribute("aria-label", "Hidden card");
+            });
+
+            previewing = false;
+            locked = false;
+            started = true;
+            startTimer();
+
+            const names = currentNames();
+
+            els.message.textContent =
+              els.mode.value === "duo"
+                ? `Go! ${names[turn]}'s turn.`
+                : "Go! Pick any card.";
+
+            updateButtons();
+            renderModeUI();
+          }, step.at)
+        );
+      });
     }
 
     function flipCard(card) {
       if (
+        previewing ||
         locked ||
         card.classList.contains("flipped") ||
         card.classList.contains("matched")
       ) {
         return;
-      }
-
-      ensureAudio();
-
-      if (!started) {
-        started = true;
-        startTimer();
       }
 
       card.classList.add("flipped");
@@ -1192,7 +1787,7 @@
 
       if (flippedCards.length === 1) {
         if (els.mode.value === "duo") {
-          els.message.textContent = `${getNames()[turn]} - pick one more card.`;
+          els.message.textContent = `${currentNames()[turn]} - pick one more card.`;
         }
         return;
       }
@@ -1200,6 +1795,7 @@
       moves++;
       els.moves.textContent = moves;
       locked = true;
+      updateButtons();
 
       const round = gameRound;
       const first = flippedCards[0];
@@ -1220,7 +1816,9 @@
           locked = false;
 
           playMatch();
+          renderProgress();
           renderScorebar();
+          updateButtons();
 
           if (matchedPairs === cfg.pairs) {
             endGame();
@@ -1229,7 +1827,7 @@
 
           els.message.textContent =
             els.mode.value === "duo"
-              ? `${getNames()[turn]} matched! Go again.`
+              ? `${currentNames()[turn]} matched! Go again.`
               : "Nice match!";
         }, 420);
       } else {
@@ -1251,21 +1849,80 @@
           if (els.mode.value === "duo") {
             turn = 1 - turn;
             renderScorebar();
-            els.message.textContent = `No match. ${getNames()[turn]}'s turn.`;
+            renderModeUI();
+            els.message.textContent = `No match. ${currentNames()[turn]}'s turn.`;
           } else {
             els.message.textContent = "No match - try again!";
           }
+
+          updateButtons();
         }, 720);
       }
     }
 
+    function useHint() {
+      if (els.hintBtn.disabled) return;
+
+      const hiddenCards = [
+        ...els.board.querySelectorAll(".card:not(.matched):not(.flipped)")
+      ];
+
+      const groups = new Map();
+
+      hiddenCards.forEach(card => {
+        const emoji = card.dataset.emoji;
+        if (!groups.has(emoji)) groups.set(emoji, []);
+        groups.get(emoji).push(card);
+      });
+
+      const possiblePairs = [...groups.values()].filter(group => group.length >= 2);
+      if (!possiblePairs.length) return;
+
+      const pair = shuffle(possiblePairs)[0];
+      const [first, second] = shuffle([...pair]).slice(0, 2);
+
+      hintUsed = true;
+      moves++;
+      els.moves.textContent = moves;
+      locked = true;
+      updateButtons();
+
+      first.classList.add("flipped", "hint");
+      second.classList.add("flipped", "hint");
+      first.setAttribute("aria-label", "Hint card");
+      second.setAttribute("aria-label", "Hint card");
+
+      playFlip();
+      els.message.textContent = "Hint revealed. +1 move.";
+
+      const round = gameRound;
+
+      hintTimeout = setTimeout(() => {
+        if (round !== gameRound) return;
+
+        first.classList.remove("flipped", "hint");
+        second.classList.remove("flipped", "hint");
+        first.setAttribute("aria-label", "Hidden card");
+        second.setAttribute("aria-label", "Hidden card");
+
+        locked = false;
+        hintTimeout = null;
+        updateButtons();
+      }, 1200);
+    }
+
     function saveScore(entry) {
-      const all = loadBoard();
+      const all = loadScores();
       all.push(entry);
-      saveBoard(all);
+      saveScores(all);
 
       const top = all
-        .filter(item => item && item.mode === entry.mode && item.difficulty === entry.difficulty)
+        .filter(item =>
+          item &&
+          item.mode === entry.mode &&
+          item.difficulty === entry.difficulty &&
+          item.theme === entry.theme
+        )
         .sort(compareEntries)[0];
 
       return Boolean(top && top.id === entry.id);
@@ -1274,33 +1931,143 @@
     function endGame() {
       stopTimer();
 
-      const names = getNames();
+      gameFinished = true;
+      locked = true;
+      updateButtons();
+
+      const names = currentNames();
       const mode = els.mode.value;
       const difficulty = els.difficulty.value;
+      const themeName = THEMES[currentTheme].label;
 
-      let title;
-      let final;
-      let entryName;
-      let entryPairs;
+      let title = "All pairs matched!";
+      let finalText = "";
+      let entryName = names[0];
+      let entryPairs = scores[0];
+      let winnerIndex = -1;
+      let continueTournament = false;
 
       if (mode === "duo") {
-        if (scores[0] === scores[1]) {
-          title = "It's a tie!";
-          entryName = `${names[0]} and ${names[1]} tie`;
-          entryPairs = scores[0];
-        } else {
-          const winner = scores[0] > scores[1] ? 0 : 1;
-          title = `${names[winner]} wins! 🎉`;
-          entryName = names[winner];
-          entryPairs = scores[winner];
-        }
+        winnerIndex =
+          scores[0] === scores[1]
+            ? -1
+            : scores[0] > scores[1]
+              ? 0
+              : 1;
 
-        final = `${names[0]}: ${scores[0]} pairs - ${names[1]}: ${scores[1]} pairs - ${moves} moves - ${seconds}s`;
+        if (tournament.active) {
+          if (winnerIndex >= 0) {
+            tournament.wins[winnerIndex]++;
+          }
+
+          const seriesDecided =
+            tournament.round >= 3 ||
+            tournament.wins[0] >= 2 ||
+            tournament.wins[1] >= 2;
+
+          if (seriesDecided) {
+            tournament.finished = true;
+
+            const finalWinner =
+              tournament.wins[0] === tournament.wins[1]
+                ? -1
+                : tournament.wins[0] > tournament.wins[1]
+                  ? 0
+                  : 1;
+
+            title =
+              finalWinner >= 0
+                ? `${names[finalWinner]} wins the best-of-3! 🏆`
+                : "Best-of-3 tie! 🤝";
+
+            finalText =
+              `Final series: ${names[0]} ${tournament.wins[0]} - ` +
+              `${tournament.wins[1]} ${names[1]} • ${moves} moves • ${seconds}s`;
+
+            entryName =
+              finalWinner >= 0
+                ? names[finalWinner]
+                : `${names[0]} and ${names[1]} tie`;
+
+            entryPairs =
+              finalWinner >= 0
+                ? tournament.wins[finalWinner]
+                : scores[winnerIndex >= 0 ? winnerIndex : 0];
+
+            shareText =
+              `Memory Match Party Best-of-3 (${themeName}, ${difficulty}): ` +
+              `${names[0]} ${tournament.wins[0]}-${tournament.wins[1]} ${names[1]}. ` +
+              `Final round: ${moves} moves and ${seconds}s.`;
+
+            popupAction = "again";
+            renderResultCards(true, finalWinner);
+          } else {
+            continueTournament = true;
+
+            title =
+              winnerIndex >= 0
+                ? `Round ${tournament.round}: ${names[winnerIndex]} wins!`
+                : `Round ${tournament.round}: tie!`;
+
+            finalText =
+              `Series: ${names[0]} ${tournament.wins[0]} - ` +
+              `${tournament.wins[1]} ${names[1]} • ${moves} moves • ${seconds}s`;
+
+            entryName =
+              winnerIndex >= 0
+                ? names[winnerIndex]
+                : `${names[0]} and ${names[1]} tie`;
+
+            entryPairs =
+              winnerIndex >= 0
+                ? scores[winnerIndex]
+                : scores[0];
+
+            shareText =
+              `Memory Match Party Best-of-3 (${themeName}, ${difficulty}): ` +
+              `${names[0]} leads ${tournament.wins[0]}-${tournament.wins[1]} after round ` +
+              `${tournament.round}. Round result: ${moves} moves and ${seconds}s.`;
+
+            popupAction = "next";
+            renderResultCards(true, winnerIndex);
+          }
+        } else {
+          title =
+            winnerIndex >= 0
+              ? `${names[winnerIndex]} wins! 🎉`
+              : "It's a tie! 🤝";
+
+          finalText =
+            `${names[0]}: ${scores[0]} pairs • ` +
+            `${names[1]}: ${scores[1]} pairs • ${moves} moves • ${seconds}s`;
+
+          entryName =
+            winnerIndex >= 0
+              ? names[winnerIndex]
+              : `${names[0]} and ${names[1]} tie`;
+
+          entryPairs =
+            winnerIndex >= 0
+              ? scores[winnerIndex]
+              : scores[0];
+
+          shareText =
+            `Memory Match Party (${themeName}, ${difficulty}): ` +
+            `${names[0]} ${scores[0]} pairs, ${names[1]} ${scores[1]} pairs, ` +
+            `${moves} moves, ${seconds}s.`;
+
+          popupAction = "again";
+          renderResultCards(true, winnerIndex);
+        }
       } else {
         title = "All pairs matched!";
-        entryName = names[0];
-        entryPairs = scores[0];
-        final = `${entryPairs} pairs matched in ${moves} moves and ${seconds}s.`;
+        finalText = `${entryPairs} pairs matched in ${moves} moves and ${seconds}s.`;
+        shareText =
+          `I matched all ${cfg.pairs} pairs in Memory Match Party ` +
+          `(${themeName}, ${difficulty}) with ${moves} moves and ${seconds}s!`;
+
+        popupAction = "again";
+        renderResultCards(false, -1);
       }
 
       const entry = {
@@ -1311,6 +2078,9 @@
         seconds: seconds,
         mode: mode,
         difficulty: difficulty,
+        theme: currentTheme,
+        round: tournament.active ? tournament.round : null,
+        tournament: tournament.active,
         date: new Date().toISOString()
       };
 
@@ -1318,30 +2088,92 @@
       const currentBest = filteredEntries()[0];
 
       els.popupTitle.textContent = title;
-      els.finalText.textContent = final;
+      els.finalText.textContent = finalText;
       els.bestText.textContent = isNewBest
         ? "New local best! 🎉"
         : `Best: ${bestSummary(currentBest)}`;
+
+      els.playAgain.textContent = popupAction === "next" ? "Next Round" : "Play Again";
+
       els.winPopup.hidden = false;
+
+      if (!continueTournament) {
+        setSettingsLocked(false);
+      }
+
+      renderBest();
+      renderLeaderboard();
+      renderModeUI();
 
       playWin();
       confetti();
-      renderBest();
-      renderLeaderboard();
     }
 
-    els.restart.addEventListener("click", startGame);
-    els.playAgain.addEventListener("click", startGame);
-    els.difficulty.addEventListener("change", startGame);
-    els.mode.addEventListener("change", startGame);
+    async function copyResult() {
+      if (!shareText) return;
 
-    els.player1.addEventListener("input", renderScorebar);
-    els.player2.addEventListener("input", renderScorebar);
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(shareText);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = shareText;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+
+        els.copyResult.textContent = "Copied!";
+        setTimeout(() => {
+          els.copyResult.textContent = "Copy Result";
+        }, 1400);
+      } catch {
+        els.copyResult.textContent = "Copy failed";
+        setTimeout(() => {
+          els.copyResult.textContent = "Copy Result";
+        }, 1400);
+      }
+    }
+
+    function onSetupChange() {
+      if (settingsLocked) return;
+
+      saveSettings();
+      renderModeUI();
+      renderScorebar();
+      els.message.textContent = "Settings updated. Press New Game to start.";
+    }
+
+    els.restart.addEventListener("click", startFreshGame);
+
+    els.playAgain.addEventListener("click", () => {
+      if (popupAction === "next") {
+        startNextRound();
+      } else {
+        startFreshGame();
+      }
+    });
+
+    els.copyResult.addEventListener("click", copyResult);
+
+    els.changeSetup.addEventListener("click", () => {
+      els.winPopup.hidden = true;
+      tournament.active = false;
+      tournament.finished = true;
+      setSettingsLocked(false);
+      renderModeUI();
+      els.message.textContent = "Settings unlocked. Press New Game to start.";
+    });
+
+    els.hintBtn.addEventListener("click", useHint);
 
     els.soundBtn.addEventListener("click", () => {
       soundOn = !soundOn;
-      els.soundBtn.textContent = `Sound: ${soundOn ? "On" : "Off"}`;
-      els.soundBtn.classList.toggle("secondary", !soundOn);
+      saveSettings();
+      updateButtons();
 
       if (soundOn) beep(600, 0.08, "sine", 0.04);
     });
@@ -1360,7 +2192,20 @@
       renderLeaderboard();
     });
 
-    startGame();
+    [els.player1, els.player2, els.difficulty, els.mode, els.bestOf3].forEach(control => {
+      control.addEventListener("input", onSetupChange);
+      control.addEventListener("change", onSetupChange);
+    });
+
+    window.addEventListener("resize", () => {
+      if (!els.board.children.length) return;
+      els.board.style.gridTemplateColumns = `repeat(${boardColumns()}, minmax(0, 1fr))`;
+    });
+
+    loadSettings();
+    renderLeaderboard();
+    renderBest();
+    startFreshGame();
   </script>
 </body>
 </html>
