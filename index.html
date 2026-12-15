@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Friday Memory Match - Party Edition</title>
+  <title>శుక్రవారం మెమరీ మ్యాచ్ - Telugu Festival Edition</title>
 
   <style>
     * {
@@ -14,34 +14,82 @@
       margin: 0;
       min-height: 100vh;
       font-family: Arial, sans-serif;
-      background: linear-gradient(135deg, #1d4ed8, #7c3aed, #ec4899);
       color: #111827;
       display: flex;
       justify-content: center;
       align-items: flex-start;
       padding: 24px 16px;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255,255,255,.18) 0 5px, transparent 6px),
+        radial-gradient(circle at 88% 12%, rgba(255,255,255,.16) 0 6px, transparent 7px),
+        linear-gradient(135deg, #4c1d95 0%, #9f1239 48%, #f59e0b 100%);
     }
 
     .game {
       width: 100%;
       max-width: 600px;
       margin: auto 0;
-      background: rgba(255, 255, 255, 0.95);
-      border-radius: 24px;
-      padding: 22px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.96);
+      border: 2px solid #fcd34d;
+      border-radius: 26px;
+      padding: 20px;
       text-align: center;
+      box-shadow:
+        0 0 0 7px rgba(255, 255, 255, 0.14),
+        0 22px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .game::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(245, 158, 11, 0.48) 1px, transparent 1px);
+      background-size: 18px 18px;
+      opacity: 0.22;
+    }
+
+    .game > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .banner {
+      border-radius: 20px;
+      padding: 10px 12px 12px;
+      background: linear-gradient(135deg, #fff7ed, #fef3c7);
+      border: 1px solid #fcd34d;
+      margin-bottom: 10px;
+    }
+
+    .festival-strip {
+      font-size: 1.1rem;
+      letter-spacing: 5px;
+      color: #b45309;
+      margin-bottom: 3px;
     }
 
     h1 {
-      margin: 0 0 6px;
+      margin: 0 0 3px;
       font-size: 2rem;
     }
 
+    .title-telugu {
+      color: #9f1239;
+      font-weight: bold;
+    }
+
+    .telugu {
+      font-size: 0.86rem;
+    }
+
     .subtitle {
-      margin: 0 0 16px;
+      margin: 0 0 14px;
       color: #4b5563;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
+      line-height: 1.35;
     }
 
     .setup {
@@ -52,35 +100,36 @@
     }
 
     .field {
-      background: #f9fafb;
+      background: #fff7ed;
       border-radius: 14px;
       padding: 8px 10px;
       text-align: left;
+      border: 1px solid #fed7aa;
     }
 
     .field label {
       display: block;
       font-size: 0.7rem;
       font-weight: bold;
-      color: #6b7280;
+      color: #7c2d12;
       margin-bottom: 4px;
     }
 
     .field input,
     .field select {
       width: 100%;
-      border: 0;
+      border: 1px solid #fcd34d;
       border-radius: 9px;
       padding: 8px 9px;
       background: white;
       font: inherit;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       outline: none;
     }
 
     .field input:focus,
     .field select:focus {
-      box-shadow: 0 0 0 2px #6366f1;
+      box-shadow: 0 0 0 2px #f59e0b;
     }
 
     .toprow {
@@ -92,7 +141,7 @@
 
     .toprow button {
       flex: 1;
-      min-width: 130px;
+      min-width: 145px;
     }
 
     button {
@@ -103,23 +152,24 @@
       border: 0;
       border-radius: 999px;
       padding: 10px 16px;
-      background: #111827;
+      background: #7f1d1d;
       color: white;
       font-weight: bold;
       cursor: pointer;
     }
 
     .normal-btn:hover {
-      background: #374151;
+      background: #991b1b;
     }
 
     .secondary {
-      background: #e5e7eb;
-      color: #111827;
+      background: #fef3c7;
+      color: #7c2d12;
+      border: 1px solid #fcd34d;
     }
 
     .secondary:hover {
-      background: #d1d5db;
+      background: #fde68a;
     }
 
     .stats {
@@ -130,22 +180,23 @@
     }
 
     .stat {
-      background: #f3f4f6;
+      background: #fef3c7;
       border-radius: 14px;
       padding: 9px 6px;
       min-width: 0;
+      border: 1px solid #fde68a;
     }
 
     .stat span {
       display: block;
-      font-size: 0.7rem;
-      color: #6b7280;
+      font-size: 0.68rem;
+      color: #92400e;
       margin-bottom: 3px;
     }
 
     .stat strong {
       display: block;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -168,8 +219,8 @@
     }
 
     .player-box.active {
-      background: #dbeafe;
-      outline: 2px solid #3b82f6;
+      background: #ecfdf5;
+      outline: 2px solid #16a34a;
     }
 
     .player-box strong {
@@ -181,7 +232,7 @@
     }
 
     .player-box span {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: #4b5563;
     }
 
@@ -225,16 +276,39 @@
     }
 
     .face-front {
-      background: linear-gradient(135deg, #4f46e5, #9333ea);
-      color: white;
+      background: linear-gradient(135deg, #7f1d1d, #4c1d95);
+      color: #fde68a;
       font-size: 2rem;
       font-weight: bold;
+      border: 1px solid #f59e0b;
     }
 
     .face-back {
-      background: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      background: linear-gradient(#ffffff, #fffbeb);
       transform: rotateY(180deg);
-      font-size: 2.3rem;
+      border: 1px solid #fcd34d;
+    }
+
+    .face-back .emoji {
+      font-size: 2.25rem;
+      line-height: 1;
+    }
+
+    .face-back .word {
+      font-size: 0.62rem;
+      font-weight: bold;
+      color: #9f1239;
+      line-height: 1.1;
+      text-align: center;
+    }
+
+    .face-back .word:empty {
+      display: none;
     }
 
     .card.matched {
@@ -249,16 +323,22 @@
     .message {
       margin: 14px 0 0;
       font-weight: bold;
-      color: #374151;
-      min-height: 22px;
+      color: #7c2d12;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 12px;
+      padding: 9px;
+      min-height: 38px;
+      line-height: 1.35;
     }
 
     .leaderboard {
-      margin-top: 18px;
+      margin-top: 16px;
       text-align: left;
-      background: #f9fafb;
+      background: #fff7ed;
       border-radius: 16px;
       padding: 12px 14px;
+      border: 1px solid #fed7aa;
     }
 
     .lb-head {
@@ -280,9 +360,10 @@
     }
 
     .lb-note {
-      color: #6b7280;
+      color: #92400e;
       font-size: 0.72rem;
       margin-bottom: 8px;
+      line-height: 1.35;
     }
 
     .lb-list {
@@ -297,7 +378,7 @@
       display: flex;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       background: white;
       border-radius: 9px;
       padding: 7px 9px;
@@ -316,14 +397,14 @@
     }
 
     .lb-empty {
-      color: #6b7280;
+      color: #92400e;
       justify-content: center !important;
     }
 
     .popup {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.55);
+      background: rgba(0, 0, 0, 0.58);
       display: grid;
       place-items: center;
       padding: 20px;
@@ -334,14 +415,16 @@
       background: white;
       border-radius: 22px;
       padding: 28px;
-      max-width: 380px;
+      max-width: 390px;
       width: 100%;
       text-align: center;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      border: 2px solid #fcd34d;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
     }
 
     .popup-box h2 {
       margin-top: 0;
+      color: #9f1239;
     }
 
     [hidden] {
@@ -365,8 +448,12 @@
     }
 
     @media (max-width: 420px) {
+      body {
+        padding: 14px 10px;
+      }
+
       .game {
-        padding: 16px;
+        padding: 14px;
       }
 
       h1 {
@@ -381,12 +468,20 @@
         gap: 6px;
       }
 
-      .face-back {
-        font-size: 1.9rem;
+      .face-back .emoji {
+        font-size: 1.75rem;
+      }
+
+      .face-back .word {
+        font-size: 0.52rem;
       }
 
       .face-front {
         font-size: 1.5rem;
+      }
+
+      .lb-list li {
+        font-size: 0.72rem;
       }
     }
   </style>
@@ -394,79 +489,99 @@
 
 <body>
   <main class="game">
-    <h1>Friday Memory Match</h1>
-    <p class="subtitle">Party Edition — flip cards, find pairs, beat your friends!</p>
+    <div class="banner">
+      <div class="festival-strip">🌸 🪔 ✦ 🌺 🪔 ✦ 🌸</div>
+      <h1>Friday Memory Match</h1>
+      <p class="telugu title-telugu">శుక్రవారం మెమరీ మ్యాచ్ — పండుగ సంబరం</p>
+    </div>
+
+    <p class="subtitle">
+      Telugu traditions + festival flower flavour 🌸 / తెలుగు సంప్రదాయాలు + పండుగ పూల రంగులు
+    </p>
 
     <section class="setup">
       <div class="field">
-        <label for="player1">Player 1</label>
-        <input id="player1" value="Player 1" maxlength="14" />
+        <label for="player1">Player 1 / ప్లేయర్ 1</label>
+        <input id="player1" value="ప్లేయర్ 1" maxlength="14" />
       </div>
 
       <div class="field" id="player2Field" hidden>
-        <label for="player2">Player 2</label>
-        <input id="player2" value="Player 2" maxlength="14" />
+        <label for="player2">Player 2 / ప్లేయర్ 2</label>
+        <input id="player2" value="ప్లేయర్ 2" maxlength="14" />
       </div>
 
       <div class="field">
-        <label for="difficulty">Difficulty</label>
+        <label for="difficulty">Difficulty / స్థాయి</label>
         <select id="difficulty">
-          <option value="easy">Easy — 6 pairs</option>
-          <option value="normal" selected>Normal — 8 pairs</option>
-          <option value="hard">Hard — 10 pairs</option>
+          <option value="easy">Easy — 6 pairs / 6 జతలు</option>
+          <option value="normal" selected>Normal — 8 pairs / 8 జతలు</option>
+          <option value="hard">Hard — 10 pairs / 10 జతలు</option>
         </select>
       </div>
 
       <div class="field">
-        <label for="mode">Mode</label>
+        <label for="mode">Mode / మోడ్</label>
         <select id="mode">
-          <option value="solo" selected>Solo</option>
-          <option value="duo">2 Players</option>
+          <option value="solo" selected>Solo / ఒకరు</option>
+          <option value="duo">2 Players / ఇద్దరు</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="theme">Theme / థీమ్</label>
+        <select id="theme">
+          <option value="classic">Classic Emoji</option>
+          <option value="telugu" selected>Telugu Party / తెలుగు పార్టీ</option>
+          <option value="festival">Festivals / పండుగలు</option>
+          <option value="flowers">Flowers & Rangoli / పూలు & రంగోలి</option>
         </select>
       </div>
     </section>
 
     <div class="toprow">
-      <button class="normal-btn" id="soundBtn">Sound: On</button>
-      <button class="normal-btn" id="restart">New Game</button>
+      <button class="normal-btn" id="soundBtn">Sound: On / శబ్దం: ఆన్</button>
+      <button class="normal-btn" id="restart">New Game / కొత్త ఆట</button>
     </div>
 
     <section class="stats">
       <div class="stat">
-        <span>Moves</span>
+        <span>Moves / మూవ్స్</span>
         <strong id="moves">0</strong>
       </div>
       <div class="stat">
-        <span>Time</span>
+        <span>Time / సమయం</span>
         <strong id="time">0s</strong>
       </div>
       <div class="stat">
-        <span>Best</span>
+        <span>Best / ఉత్తమం</span>
         <strong id="best">--</strong>
       </div>
     </section>
 
     <section class="scorebar" id="scorebar" hidden>
       <div class="player-box active" id="p1Box">
-        <strong id="p1Name">Player 1</strong>
-        <span id="p1Score">0 pairs</span>
+        <strong id="p1Name">ప్లేయర్ 1</strong>
+        <span id="p1Score">0 pairs / 0 జతలు</span>
       </div>
       <div class="player-box" id="p2Box">
-        <strong id="p2Name">Player 2</strong>
-        <span id="p2Score">0 pairs</span>
+        <strong id="p2Name">ప్లేయర్ 2</strong>
+        <span id="p2Score">0 pairs / 0 జతలు</span>
       </div>
     </section>
 
     <section class="board" id="board"></section>
 
-    <p class="message" id="message">Click any card to start!</p>
+    <p class="message" id="message">Click any card to start! / కార్డ్ నొక్కండి!</p>
 
     <section class="leaderboard">
       <div class="lb-head">
-        <h3>Local Leaderboard</h3>
-        <button class="normal-btn secondary" id="clearLb">Clear</button>
+        <h3>Local Leaderboard / స్థానిక లీడర్ బోర్డ్</h3>
+        <button class="normal-btn secondary" id="clearLb">Clear / తొలగించు</button>
       </div>
-      <div class="lb-note">Saved only on this browser/device. Filtered by current mode + difficulty.</div>
+      <div class="lb-note">
+        Saved only on this browser. Filter: mode + difficulty + theme.
+        / ఈ బ్రౌజర్ లో మాత్రమే భద్రపరచబడుతుంది.
+      </div>
       <ol class="lb-list" id="lbList"></ol>
     </section>
   </main>
@@ -476,30 +591,80 @@
       <h2 id="popupTitle">All pairs matched!</h2>
       <p id="finalText"></p>
       <p id="bestText"></p>
-      <button class="normal-btn" id="playAgain">Play Again</button>
+      <button class="normal-btn" id="playAgain">Play Again / మళ్లీ ఆడండి</button>
     </div>
   </div>
 
   <script>
     const DIFFICULTIES = {
-      easy: {
-        pairs: 6,
-        cols: 4,
-        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉"]
+      easy: { pairs: 6, cols: 4 },
+      normal: { pairs: 8, cols: 4 },
+      hard: { pairs: 10, cols: 5 }
+    };
+
+    const THEMES = {
+      classic: {
+        cards: [
+          { e: "🚀", w: "" },
+          { e: "🍕", w: "" },
+          { e: "😄", w: "" },
+          { e: "🐱", w: "" },
+          { e: "🎧", w: "" },
+          { e: "🎉", w: "" },
+          { e: "🌈", w: "" },
+          { e: "⚡", w: "" },
+          { e: "🐶", w: "" },
+          { e: "🍩", w: "" }
+        ]
       },
-      normal: {
-        pairs: 8,
-        cols: 4,
-        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉", "🌈", "⚡"]
+
+      telugu: {
+        cards: [
+          { e: "🚀", w: "రాకెట్" },
+          { e: "🍕", w: "పిజ్జా" },
+          { e: "🐱", w: "పిల్లి" },
+          { e: "🎉", w: "పార్టీ" },
+          { e: "🌈", w: "రంగులు" },
+          { e: "⚡", w: "మెరుపు" },
+          { e: "🎧", w: "సంగీతం" },
+          { e: "😄", w: "నవ్వు" },
+          { e: "🐶", w: "కుక్క" },
+          { e: "🍩", w: "డోనట్" }
+        ]
       },
-      hard: {
-        pairs: 10,
-        cols: 5,
-        emojis: ["🚀", "🍕", "😄", "🐱", "🎧", "🎉", "🌈", "⚡", "🐶", "🍩"]
+
+      festival: {
+        cards: [
+          { e: "🪔", w: "దీపం" },
+          { e: "🪁", w: "గాలిపటం" },
+          { e: "🌾", w: "పంట" },
+          { e: "🍬", w: "మిఠాయి" },
+          { e: "🌸", w: "పూలు" },
+          { e: "🎆", w: "బాణసంచా" },
+          { e: "🥳", w: "సంబరం" },
+          { e: "🎶", w: "సంగీతం" },
+          { e: "🏛️", w: "ఆలయం" },
+          { e: "💃", w: "నృత్యం" }
+        ]
+      },
+
+      flowers: {
+        cards: [
+          { e: "🌸", w: "పూలు" },
+          { e: "🌺", w: "మందార" },
+          { e: "🌻", w: "సూర్యకాంతి" },
+          { e: "🌼", w: "చేమంతి" },
+          { e: "🌹", w: "గులాబీ" },
+          { e: "🌷", w: "ట్యూలిప్" },
+          { e: "💐", w: "పూల గుచ్ఛం" },
+          { e: "🪷", w: "కమలం" },
+          { e: "🎨", w: "రంగోలి" },
+          { e: "✨", w: "మెరుపు" }
+        ]
       }
     };
 
-    const LB_KEY = "fridayMemoryLeaderboard_v4";
+    const LB_KEY = "fridayMemoryLeaderboard_v5";
 
     const els = {
       player1: document.getElementById("player1"),
@@ -507,6 +672,7 @@
       player2Field: document.getElementById("player2Field"),
       difficulty: document.getElementById("difficulty"),
       mode: document.getElementById("mode"),
+      theme: document.getElementById("theme"),
       soundBtn: document.getElementById("soundBtn"),
       restart: document.getElementById("restart"),
       moves: document.getElementById("moves"),
@@ -551,8 +717,8 @@
 
     function getNames() {
       return [
-        cleanName(els.player1.value, "Player 1"),
-        cleanName(els.player2.value, "Player 2")
+        cleanName(els.player1.value, "ప్లేయర్ 1"),
+        cleanName(els.player2.value, "ప్లేయర్ 2")
       ];
     }
 
@@ -562,6 +728,12 @@
         [array[i], array[j]] = [array[j], array[i]];
       }
       return array;
+    }
+
+    function soundLabel() {
+      return soundOn
+        ? "Sound: On / శబ్దం: ఆన్"
+        : "Sound: Off / శబ్దం: ఆఫ్";
     }
 
     function startTimer() {
@@ -592,7 +764,7 @@
       try {
         localStorage.setItem(LB_KEY, JSON.stringify(list.slice(-100)));
       } catch {
-        // Browser storage may be disabled. Game still works.
+        // Storage may be disabled. Game still works.
       }
     }
 
@@ -619,9 +791,15 @@
     function filteredEntries() {
       const mode = els.mode.value;
       const difficulty = els.difficulty.value;
+      const theme = els.theme.value;
 
       return loadBoard()
-        .filter(entry => entry && entry.mode === mode && entry.difficulty === difficulty)
+        .filter(entry =>
+          entry &&
+          entry.mode === mode &&
+          entry.difficulty === difficulty &&
+          entry.theme === theme
+        )
         .sort(compareEntries);
     }
 
@@ -629,10 +807,10 @@
       if (!entry) return "--";
 
       if (entry.mode === "duo") {
-        return `${entry.name}: ${entry.pairs}p / ${entry.moves}m / ${entry.seconds}s`;
+        return `${entry.name}: ${entry.pairs} జతలు / ${entry.moves}m / ${entry.seconds}s`;
       }
 
-      return `${entry.moves}m / ${entry.seconds}s`;
+      return `${entry.moves} మూవ్స్ / ${entry.seconds}s`;
     }
 
     function renderLeaderboard() {
@@ -642,7 +820,7 @@
       if (!entries.length) {
         const li = document.createElement("li");
         li.className = "lb-empty";
-        li.textContent = "No scores yet — be the first!";
+        li.textContent = "No scores yet — be the first! / ఇంకా స్కోర్లు లేవు — మీరే మొదటివారు!";
         els.lbList.appendChild(li);
         return;
       }
@@ -652,16 +830,11 @@
 
         const name = document.createElement("span");
         name.className = "lb-name";
-        name.textContent = `${index + 1}. ${entry.name || "Player"}`;
+        name.textContent = `${index + 1}. ${entry.name || "ప్లేయర్"}`;
 
         const score = document.createElement("span");
         score.className = "lb-score";
-
-        if (entry.mode === "duo") {
-          score.textContent = `${entry.pairs} pairs • ${entry.moves} moves • ${entry.seconds}s`;
-        } else {
-          score.textContent = `${entry.moves} moves • ${entry.seconds}s`;
-        }
+        score.textContent = `${entry.pairs} జతలు • ${entry.moves} మూవ్స్ • ${entry.seconds}s`;
 
         li.append(name, score);
         els.lbList.appendChild(li);
@@ -669,8 +842,7 @@
     }
 
     function renderBest() {
-      const top = filteredEntries()[0];
-      els.best.textContent = bestSummary(top);
+      els.best.textContent = bestSummary(filteredEntries()[0]);
     }
 
     function renderScorebar() {
@@ -683,8 +855,8 @@
       els.p1Name.textContent = names[0];
       els.p2Name.textContent = names[1];
 
-      els.p1Score.textContent = `${scores[0]} pair${scores[0] === 1 ? "" : "s"}`;
-      els.p2Score.textContent = `${scores[1]} pair${scores[1] === 1 ? "" : "s"}`;
+      els.p1Score.textContent = `${scores[0]} pair${scores[0] === 1 ? "" : "s"} / ${scores[0]} జతలు`;
+      els.p2Score.textContent = `${scores[1]} pair${scores[1] === 1 ? "" : "s"} / ${scores[1]} జతలు`;
 
       els.p1Box.classList.toggle("active", turn === 0);
       els.p2Box.classList.toggle("active", turn === 1);
@@ -748,7 +920,7 @@
     }
 
     function confetti() {
-      const items = ["🎉", "⭐", "🍕", "🚀", "😄", "🌈", "⚡"];
+      const items = ["🎉", "⭐", "🌸", "🪔", "🍬", "🚀", "🌺"];
 
       for (let i = 0; i < 34; i++) {
         const piece = document.createElement("div");
@@ -770,6 +942,7 @@
 
       const mode = els.mode.value;
       cfg = DIFFICULTIES[els.difficulty.value];
+      const theme = THEMES[els.theme.value];
 
       els.player2Field.hidden = mode !== "duo";
 
@@ -785,10 +958,10 @@
       els.moves.textContent = "0";
       els.time.textContent = "0s";
       els.winPopup.hidden = true;
-      els.message.textContent =
-        mode === "duo"
-          ? `${getNames()[0]} starts! Click any card.`
-          : "Click any card to start!";
+
+      els.message.textContent = mode === "duo"
+        ? `${getNames()[0]} starts! / ${getNames()[0]} మొదలుపెట్టండి!`
+        : "Click any card to start! / కార్డ్ నొక్కండి!";
 
       els.board.innerHTML = "";
       els.board.style.gridTemplateColumns = `repeat(${cfg.cols}, 1fr)`;
@@ -797,24 +970,31 @@
       renderBest();
       renderLeaderboard();
 
-      const deck = shuffle([...cfg.emojis, ...cfg.emojis]);
+      const deck = shuffle(
+        theme.cards.slice(0, cfg.pairs).flatMap(item => [item, item])
+      );
 
-      deck.forEach((emoji, index) => {
+      deck.forEach((item, index) => {
         const card = document.createElement("button");
         card.className = "card";
         card.type = "button";
-        card.dataset.emoji = emoji;
+        card.dataset.key = `${item.e}|${item.w}`;
         card.setAttribute("aria-label", `Hidden card ${index + 1}`);
 
         card.innerHTML = `
           <span class="card-inner">
             <span class="face face-front">?</span>
-            <span class="face face-back"></span>
+            <span class="face face-back">
+              <span class="emoji"></span>
+              <span class="word"></span>
+            </span>
           </span>
         `;
 
-        card.querySelector(".face-back").textContent = emoji;
+        card.querySelector(".emoji").textContent = item.e;
+        card.querySelector(".word").textContent = item.w || "";
         card.addEventListener("click", () => flipCard(card));
+
         els.board.appendChild(card);
       });
     }
@@ -842,7 +1022,7 @@
 
       if (flippedCards.length === 1) {
         if (els.mode.value === "duo") {
-          els.message.textContent = `${getNames()[turn]} — pick one more card.`;
+          els.message.textContent = `${getNames()[turn]} — pick one more card. / ఇంకో కార్డ్ ఎంచుకోండి.`;
         }
         return;
       }
@@ -855,7 +1035,7 @@
       const first = flippedCards[0];
       const second = flippedCards[1];
 
-      if (first.dataset.emoji === second.dataset.emoji) {
+      if (first.dataset.key === second.dataset.key) {
         setTimeout(() => {
           if (round !== gameRound) return;
 
@@ -877,10 +1057,9 @@
             return;
           }
 
-          els.message.textContent =
-            els.mode.value === "duo"
-              ? `${getNames()[turn]} matched! Go again.`
-              : "Nice match!";
+          els.message.textContent = els.mode.value === "duo"
+            ? `${getNames()[turn]} matched! Go again. / జత దొరికింది! మళ్లీ ఆడండి.`
+            : "Nice match! / శాభాష్! జత దొరికింది!";
         }, 350);
       } else {
         setTimeout(() => {
@@ -898,9 +1077,9 @@
           if (els.mode.value === "duo") {
             turn = 1 - turn;
             renderScorebar();
-            els.message.textContent = `${getNames()[turn]}'s turn.`;
+            els.message.textContent = `${getNames()[turn]}'s turn. / ${getNames()[turn]} వంతు.`;
           } else {
-            els.message.textContent = "No match — try again!";
+            els.message.textContent = "No match — try again! / జత కాలేదు — మళ్లీ ప్రయత్నించండి!";
           }
         }, 750);
       }
@@ -912,7 +1091,12 @@
       saveBoard(all);
 
       const top = all
-        .filter(item => item && item.mode === entry.mode && item.difficulty === entry.difficulty)
+        .filter(item =>
+          item &&
+          item.mode === entry.mode &&
+          item.difficulty === entry.difficulty &&
+          item.theme === entry.theme
+        )
         .sort(compareEntries)[0];
 
       return Boolean(top && top.id === entry.id);
@@ -924,6 +1108,7 @@
       const names = getNames();
       const mode = els.mode.value;
       const difficulty = els.difficulty.value;
+      const theme = els.theme.value;
 
       let title;
       let final;
@@ -932,22 +1117,22 @@
 
       if (mode === "duo") {
         if (scores[0] === scores[1]) {
-          title = "It's a tie!";
+          title = "It's a tie! / టై అయింది!";
           entryName = `${names[0]} & ${names[1]} tie`;
           entryPairs = scores[0];
         } else {
           const winner = scores[0] > scores[1] ? 0 : 1;
-          title = `${names[winner]} wins! 🎉`;
+          title = `${names[winner]} wins! 🎉 / గెలిచారు! 🎉`;
           entryName = names[winner];
           entryPairs = scores[winner];
         }
 
-        final = `${names[0]}: ${scores[0]} pairs • ${names[1]}: ${scores[1]} pairs • ${moves} moves • ${seconds}s`;
+        final = `${names[0]}: ${scores[0]} జతలు • ${names[1]}: ${scores[1]} జతలు • ${moves} మూవ్స్ • ${seconds}s`;
       } else {
-        title = "All pairs matched!";
+        title = "All pairs matched! / అన్ని జతలు దొరికాయి!";
         entryName = names[0];
         entryPairs = scores[0];
-        final = `${entryPairs} pairs matched in ${moves} moves and ${seconds}s.`;
+        final = `${entryPairs} జతలు ${moves} మూవ్స్ లో, ${seconds} సెకన్లలో దొరికాయి!`;
       }
 
       const entry = {
@@ -958,6 +1143,7 @@
         seconds: seconds,
         mode: mode,
         difficulty: difficulty,
+        theme: theme,
         date: new Date().toISOString()
       };
 
@@ -967,8 +1153,8 @@
       els.popupTitle.textContent = title;
       els.finalText.textContent = final;
       els.bestText.textContent = isNewBest
-        ? "New local best! 🎉"
-        : `Best: ${bestSummary(currentBest)}`;
+        ? "New local best! 🎉 / కొత్త ఉత్తమ స్కోర్! 🎉"
+        : `Best / ఉత్తమం: ${bestSummary(currentBest)}`;
       els.winPopup.hidden = false;
 
       playWin();
@@ -979,22 +1165,26 @@
 
     els.restart.addEventListener("click", startGame);
     els.playAgain.addEventListener("click", startGame);
+
     els.difficulty.addEventListener("change", startGame);
     els.mode.addEventListener("change", startGame);
+    els.theme.addEventListener("change", startGame);
 
     els.player1.addEventListener("input", renderScorebar);
     els.player2.addEventListener("input", renderScorebar);
 
     els.soundBtn.addEventListener("click", () => {
       soundOn = !soundOn;
-      els.soundBtn.textContent = `Sound: ${soundOn ? "On" : "Off"}`;
+      els.soundBtn.textContent = soundLabel();
       els.soundBtn.classList.toggle("secondary", !soundOn);
 
       if (soundOn) beep(600, 0.08, "sine", 0.04);
     });
 
     els.clearLb.addEventListener("click", () => {
-      const ok = confirm("Clear the local leaderboard on this browser?");
+      const ok = confirm(
+        "Clear the local leaderboard on this browser? / ఈ బ్రౌజర్ లోని లీడర్ బోర్డ్ తొలగించాలా?"
+      );
       if (!ok) return;
 
       try {
@@ -1007,6 +1197,7 @@
       renderLeaderboard();
     });
 
+    els.soundBtn.textContent = soundLabel();
     startGame();
   </script>
 </body>
