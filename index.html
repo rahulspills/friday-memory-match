@@ -9,7 +9,6 @@
     :root {
       --bg-1: #070b18;
       --bg-2: #101a38;
-      --panel: rgba(14, 21, 46, 0.9);
       --panel-soft: rgba(255, 255, 255, 0.055);
       --line: rgba(255, 255, 255, 0.13);
       --text: #f8fafc;
@@ -1024,12 +1023,12 @@
       </div>
     </section>
 
-    <p class="settings-note" id="settingsNote">Edit settings, then press New Game.</p>
+    <p class="settings-note" id="settingsNote">Edit settings, then press Start Game.</p>
 
     <div class="toprow">
       <button class="btn secondary" id="soundBtn">Sound: On</button>
-      <button class="btn secondary" id="hintBtn">Hint (1)</button>
-      <button class="btn" id="restart">New Game</button>
+      <button class="btn secondary" id="hintBtn" disabled>Hint (1)</button>
+      <button class="btn" id="startBtn">Start Game</button>
     </div>
 
     <section class="stats">
@@ -1082,14 +1081,14 @@
 
     <section class="board" id="board"></section>
 
-    <p class="message" id="message">Edit settings, then press New Game.</p>
+    <p class="message" id="message">Edit settings, then press Start Game.</p>
 
     <section class="leaderboard">
       <div class="lb-head">
         <h3>Local Leaderboard</h3>
         <button class="btn small secondary" id="clearLb">Clear</button>
       </div>
-      <p class="lb-note">Saved on this browser only. Grouped by mode, difficulty, and theme.</p>
+      <p class="lb-note">Saved on this browser only. Grouped by mode, difficulty, theme, and tournament setting.</p>
       <ol class="lb-list" id="lbList"></ol>
     </section>
   </main>
@@ -1165,8 +1164,8 @@
       }
     };
 
-    const SETTINGS_KEY = "memoryMatchParty_settings_v6";
-    const LB_KEY = "memoryMatchParty_v6";
+    const SETTINGS_KEY = "memoryMatchParty_settings_v7";
+    const LB_KEY = "memoryMatchParty_v7";
 
     const els = {
       modePill: document.getElementById("modePill"),
@@ -1181,7 +1180,7 @@
       settingsNote: document.getElementById("settingsNote"),
       soundBtn: document.getElementById("soundBtn"),
       hintBtn: document.getElementById("hintBtn"),
-      restart: document.getElementById("restart"),
+      startBtn: document.getElementById("startBtn"),
       moves: document.getElementById("moves"),
       time: document.getElementById("time"),
       best: document.getElementById("best"),
@@ -1219,26 +1218,33 @@
     let cfg = DIFFICULTIES.normal;
     let currentTheme = "party";
     let activeNames = ["Player 1", "Player 2"];
+
     let flippedCards = [];
     let matchedPairs = 0;
     let moves = 0;
     let seconds = 0;
+
     let timer = null;
     let previewTimeouts = [];
     let hintTimeout = null;
-    let locked = false;
+
+    let locked = true;
     let previewing = false;
     let started = false;
     let gameFinished = false;
+    let settingsLocked = false;
+
     let gameRound = 0;
     let scores = [0, 0];
     let turn = 0;
+
     let soundOn = true;
     let audioCtx = null;
-    let settingsLocked = false;
+
     let hintUsed = false;
     let shareText = "";
     let popupAction = "again";
+
     let tournament = {
       active: false,
       round: 1,
@@ -1332,8 +1338,7 @@
 
           currentTheme = key;
           renderThemeChips();
-          saveSettings();
-          els.message.textContent = `Theme set to ${theme.label}. Press New Game to start.`;
+          onSetupChange();
         });
 
         els.themeGrid.appendChild(btn);
@@ -1354,7 +1359,13 @@
         els.modePill.textContent = "2 Players";
       }
 
-      els.turnBanner.hidden = !(isDuo && settingsLocked && !gameFinished);
+      els.turnBanner.hidden = !(
+        isDuo &&
+        settingsLocked &&
+        started &&
+        !previewing &&
+        !gameFinished
+      );
     }
 
     function updateButtons() {
@@ -1366,12 +1377,16 @@
         !previewing &&
         !locked &&
         !gameFinished &&
-        !hintUsed;
+        !hintUsed &&
+        flippedCards.length === 0;
 
       els.hintBtn.disabled = !canHint;
 
       els.soundBtn.textContent = `Sound: ${soundOn ? "On" : "Off"}`;
       els.soundBtn.classList.toggle("secondary", !soundOn);
+
+      els.startBtn.disabled = settingsLocked;
+      els.startBtn.textContent = settingsLocked ? "Game Running" : "Start Game";
     }
 
     function setSettingsLocked(value) {
@@ -1383,7 +1398,7 @@
 
       els.settingsNote.textContent = settingsLocked
         ? "Settings are locked while this game is running."
-        : "Edit settings, then press New Game.";
+        : "Edit settings, then press Start Game.";
 
       renderThemeChips();
       renderModeUI();
@@ -1456,12 +1471,17 @@
     }
 
     function filteredEntries() {
+      const mode = els.mode.value;
+      const difficulty = els.difficulty.value;
+      const wantTournament = mode === "duo" && els.bestOf3.checked;
+
       return loadScores()
         .filter(entry =>
           entry &&
-          entry.mode === els.mode.value &&
-          entry.difficulty === els.difficulty.value &&
-          entry.theme === currentTheme
+          entry.mode === mode &&
+          entry.difficulty === difficulty &&
+          entry.theme === currentTheme &&
+          Boolean(entry.tournament) === wantTournament
         )
         .sort(compareEntries);
     }
@@ -1470,7 +1490,7 @@
       if (!entry) return "--";
 
       if (entry.mode === "duo") {
-        return `${entry.name}: ${entry.pairs}p`;
+        return `${entry.name}: ${entry.pairs}${entry.tournament ? " wins" : "p"}`;
       }
 
       return `${entry.moves}m / ${entry.seconds}s`;
@@ -1499,7 +1519,8 @@
         score.className = "lb-score";
 
         if (entry.mode === "duo") {
-          score.textContent = `${entry.pairs}p - ${entry.moves}m - ${entry.seconds}s`;
+          const unit = entry.tournament ? "wins" : "pairs";
+          score.textContent = `${entry.pairs} ${unit} - ${entry.moves}m - ${entry.seconds}s`;
         } else {
           score.textContent = `${entry.moves}m - ${entry.seconds}s`;
         }
@@ -1540,17 +1561,18 @@
       els.turnText.textContent = `Current turn: ${names[turn]}`;
     }
 
-    function renderResultCards(show, winnerIndex) {
-      els.resultCards.hidden = !show;
+    function setResultCards(config, winnerIndex) {
+      if (!config) {
+        els.resultCards.hidden = true;
+        return;
+      }
 
-      if (!show) return;
+      els.resultCards.hidden = false;
 
-      const names = currentNames();
-
-      els.resultP1Name.textContent = names[0];
-      els.resultP2Name.textContent = names[1];
-      els.resultP1Score.textContent = `${scores[0]} pairs`;
-      els.resultP2Score.textContent = `${scores[1]} pairs`;
+      els.resultP1Name.textContent = config.name1;
+      els.resultP2Name.textContent = config.name2;
+      els.resultP1Score.textContent = config.value1;
+      els.resultP2Score.textContent = config.value2;
 
       els.resultP1Card.classList.toggle("winner", winnerIndex === 0);
       els.resultP2Card.classList.toggle("winner", winnerIndex === 1);
@@ -1640,6 +1662,7 @@
         finished: false
       };
 
+      saveSettings();
       startRound();
     }
 
@@ -1680,10 +1703,9 @@
       els.time.textContent = "0s";
       els.winPopup.hidden = true;
       els.copyResult.textContent = "Copy Result";
+      setResultCards(false);
 
-      saveSettings();
       setSettingsLocked(true);
-      renderModeUI();
 
       els.board.innerHTML = "";
       els.board.style.gridTemplateColumns = `repeat(${boardColumns()}, minmax(0, 1fr))`;
@@ -1728,6 +1750,8 @@
         card.classList.add("flipped", "previewing");
         card.setAttribute("aria-label", "Preview card");
       });
+
+      updateButtons();
 
       const steps = [
         { at: 0, text: "Memorize the cards... 3" },
@@ -1774,6 +1798,7 @@
       if (
         previewing ||
         locked ||
+        gameFinished ||
         card.classList.contains("flipped") ||
         card.classList.contains("matched")
       ) {
@@ -1786,9 +1811,12 @@
       flippedCards.push(card);
 
       if (flippedCards.length === 1) {
+        updateButtons();
+
         if (els.mode.value === "duo") {
           els.message.textContent = `${currentNames()[turn]} - pick one more card.`;
         }
+
         return;
       }
 
@@ -1921,7 +1949,8 @@
           item &&
           item.mode === entry.mode &&
           item.difficulty === entry.difficulty &&
-          item.theme === entry.theme
+          item.theme === entry.theme &&
+          Boolean(item.tournament) === Boolean(entry.tournament)
         )
         .sort(compareEntries)[0];
 
@@ -1946,6 +1975,7 @@
       let entryPairs = scores[0];
       let winnerIndex = -1;
       let continueTournament = false;
+      let shouldSave = true;
 
       if (mode === "duo") {
         winnerIndex =
@@ -1992,7 +2022,17 @@
             entryPairs =
               finalWinner >= 0
                 ? tournament.wins[finalWinner]
-                : scores[winnerIndex >= 0 ? winnerIndex : 0];
+                : Math.max(tournament.wins[0], tournament.wins[1]);
+
+            setResultCards(
+              {
+                name1: names[0],
+                name2: names[1],
+                value1: `${tournament.wins[0]} wins`,
+                value2: `${tournament.wins[1]} wins`
+              },
+              finalWinner
+            );
 
             shareText =
               `Memory Match Party Best-of-3 (${themeName}, ${difficulty}): ` +
@@ -2000,9 +2040,9 @@
               `Final round: ${moves} moves and ${seconds}s.`;
 
             popupAction = "again";
-            renderResultCards(true, finalWinner);
           } else {
             continueTournament = true;
+            shouldSave = false;
 
             title =
               winnerIndex >= 0
@@ -2018,10 +2058,17 @@
                 ? names[winnerIndex]
                 : `${names[0]} and ${names[1]} tie`;
 
-            entryPairs =
-              winnerIndex >= 0
-                ? scores[winnerIndex]
-                : scores[0];
+            entryPairs = winnerIndex >= 0 ? scores[winnerIndex] : scores[0];
+
+            setResultCards(
+              {
+                name1: names[0],
+                name2: names[1],
+                value1: `${scores[0]} pairs`,
+                value2: `${scores[1]} pairs`
+              },
+              winnerIndex
+            );
 
             shareText =
               `Memory Match Party Best-of-3 (${themeName}, ${difficulty}): ` +
@@ -2029,7 +2076,6 @@
               `${tournament.round}. Round result: ${moves} moves and ${seconds}s.`;
 
             popupAction = "next";
-            renderResultCards(true, winnerIndex);
           }
         } else {
           title =
@@ -2046,10 +2092,17 @@
               ? names[winnerIndex]
               : `${names[0]} and ${names[1]} tie`;
 
-          entryPairs =
-            winnerIndex >= 0
-              ? scores[winnerIndex]
-              : scores[0];
+          entryPairs = winnerIndex >= 0 ? scores[winnerIndex] : scores[0];
+
+          setResultCards(
+            {
+              name1: names[0],
+              name2: names[1],
+              value1: `${scores[0]} pairs`,
+              value2: `${scores[1]} pairs`
+            },
+            winnerIndex
+          );
 
           shareText =
             `Memory Match Party (${themeName}, ${difficulty}): ` +
@@ -2057,49 +2110,62 @@
             `${moves} moves, ${seconds}s.`;
 
           popupAction = "again";
-          renderResultCards(true, winnerIndex);
         }
       } else {
         title = "All pairs matched!";
+        entryName = names[0];
+        entryPairs = scores[0];
+
         finalText = `${entryPairs} pairs matched in ${moves} moves and ${seconds}s.`;
+
         shareText =
           `I matched all ${cfg.pairs} pairs in Memory Match Party ` +
           `(${themeName}, ${difficulty}) with ${moves} moves and ${seconds}s!`;
 
+        setResultCards(false);
         popupAction = "again";
-        renderResultCards(false, -1);
       }
 
-      const entry = {
-        id: `${Date.now()}-${Math.random()}`,
-        name: entryName,
-        pairs: entryPairs,
-        moves: moves,
-        seconds: seconds,
-        mode: mode,
-        difficulty: difficulty,
-        theme: currentTheme,
-        round: tournament.active ? tournament.round : null,
-        tournament: tournament.active,
-        date: new Date().toISOString()
-      };
+      let isNewBest = false;
 
-      const isNewBest = saveScore(entry);
+      if (shouldSave) {
+        const entry = {
+          id: `${Date.now()}-${Math.random()}`,
+          name: entryName,
+          pairs: entryPairs,
+          moves: moves,
+          seconds: seconds,
+          mode: mode,
+          difficulty: difficulty,
+          theme: currentTheme,
+          round: tournament.active ? tournament.round : null,
+          tournament: Boolean(tournament.active),
+          date: new Date().toISOString()
+        };
+
+        isNewBest = saveScore(entry);
+      }
+
       const currentBest = filteredEntries()[0];
 
       els.popupTitle.textContent = title;
       els.finalText.textContent = finalText;
-      els.bestText.textContent = isNewBest
-        ? "New local best! 🎉"
-        : `Best: ${bestSummary(currentBest)}`;
+
+      if (!shouldSave) {
+        els.bestText.textContent = "Series continues - best saved after the final round.";
+      } else {
+        els.bestText.textContent = isNewBest
+          ? "New local best! 🎉"
+          : `Best: ${bestSummary(currentBest)}`;
+      }
 
       els.playAgain.textContent = popupAction === "next" ? "Next Round" : "Play Again";
+      els.changeSetup.textContent =
+        popupAction === "next" ? "End series / change setup" : "Change setup";
 
       els.winPopup.hidden = false;
 
-      if (!continueTournament) {
-        setSettingsLocked(false);
-      }
+      setSettingsLocked(continueTournament);
 
       renderBest();
       renderLeaderboard();
@@ -2138,16 +2204,91 @@
       }
     }
 
+    function resetToSetup() {
+      gameRound++;
+      stopTimer();
+      clearPreviewTimeouts();
+      clearHintTimeout();
+
+      els.winPopup.hidden = true;
+      els.board.innerHTML = "";
+
+      flippedCards = [];
+      matchedPairs = 0;
+      moves = 0;
+      seconds = 0;
+      scores = [0, 0];
+      turn = 0;
+      previewing = false;
+      started = false;
+      gameFinished = false;
+      locked = true;
+      hintUsed = false;
+      shareText = "";
+      popupAction = "again";
+
+      tournament = {
+        active: false,
+        round: 1,
+        wins: [0, 0],
+        finished: true
+      };
+
+      els.moves.textContent = "0";
+      els.time.textContent = "0s";
+      els.changeSetup.textContent = "Change setup";
+      els.playAgain.textContent = "Play Again";
+      setResultCards(false);
+
+      setSettingsLocked(false);
+      renderProgress();
+      renderScorebar();
+      renderBest();
+      renderLeaderboard();
+      renderModeUI();
+      updateButtons();
+
+      els.message.textContent = "Settings ready. Press Start Game.";
+    }
+
     function onSetupChange() {
       if (settingsLocked) return;
 
+      gameRound++;
+      stopTimer();
+      clearPreviewTimeouts();
+      clearHintTimeout();
+
+      cfg = DIFFICULTIES[els.difficulty.value] || DIFFICULTIES.normal;
+
+      flippedCards = [];
+      matchedPairs = 0;
+      moves = 0;
+      seconds = 0;
+      scores = [0, 0];
+      turn = 0;
+      previewing = false;
+      started = false;
+      gameFinished = false;
+      locked = true;
+      hintUsed = false;
+
+      els.board.innerHTML = "";
+      els.moves.textContent = "0";
+      els.time.textContent = "0s";
+
       saveSettings();
-      renderModeUI();
+      renderProgress();
       renderScorebar();
-      els.message.textContent = "Settings updated. Press New Game to start.";
+      renderBest();
+      renderLeaderboard();
+      renderModeUI();
+      updateButtons();
+
+      els.message.textContent = "Settings updated. Press Start Game.";
     }
 
-    els.restart.addEventListener("click", startFreshGame);
+    els.startBtn.addEventListener("click", startFreshGame);
 
     els.playAgain.addEventListener("click", () => {
       if (popupAction === "next") {
@@ -2160,12 +2301,16 @@
     els.copyResult.addEventListener("click", copyResult);
 
     els.changeSetup.addEventListener("click", () => {
+      if (popupAction === "next") {
+        resetToSetup();
+        return;
+      }
+
       els.winPopup.hidden = true;
-      tournament.active = false;
-      tournament.finished = true;
       setSettingsLocked(false);
       renderModeUI();
-      els.message.textContent = "Settings unlocked. Press New Game to start.";
+      updateButtons();
+      els.message.textContent = "Settings ready. Press Start Game.";
     });
 
     els.hintBtn.addEventListener("click", useHint);
@@ -2203,9 +2348,17 @@
     });
 
     loadSettings();
+
+    cfg = DIFFICULTIES[els.difficulty.value] || DIFFICULTIES.normal;
+
+    setSettingsLocked(false);
+    renderScorebar();
+    renderProgress();
     renderLeaderboard();
     renderBest();
-    startFreshGame();
+    updateButtons();
+
+    els.message.textContent = "Edit settings, then press Start Game.";
   </script>
 </body>
 </html>
